@@ -93,6 +93,7 @@ Every problem folder has the same structure:
 | 076 | [Every write to the config store failed for 35 seconds during a "zero-downtime" rolling restart](problems/076-rolling-restart-breaks-quorum-before-node-rejoins) |
 | 077 | [Checkout returned errors for 20 minutes and the error-rate alert never fired](problems/077-rate-window-shorter-than-scrape-interval-alert-never-fires) |
 | 078 | [Two big outages three days apart, and the error-budget policy never froze a single deploy](problems/078-calendar-month-error-budget-resets-mid-incident) |
+| 079 | [Security fix "deployed everywhere" but the 3-host admin pool was still running the old build a week later](problems/079-percent-batch-size-rounds-to-zero-small-pools-never-deploy) |
 <!-- INDEX:END -->
 
 ## Run the tests
