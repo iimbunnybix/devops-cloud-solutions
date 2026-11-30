@@ -95,6 +95,7 @@ Every problem folder has the same structure:
 | 078 | [Two big outages three days apart, and the error-budget policy never froze a single deploy](problems/078-calendar-month-error-budget-resets-mid-incident) |
 | 079 | [Security fix "deployed everywhere" but the 3-host admin pool was still running the old build a week later](problems/079-percent-batch-size-rounds-to-zero-small-pools-never-deploy) |
 | 080 | [New sidecar's pods stuck in ContainerCreating: "memory: 512m" passed the linter but meant half a byte](problems/080-memory-limit-512m-means-millibytes-pods-never-start) |
+| 081 | [Payment timeouts during an incident left no trace in the logs after "1% log sampling" was switched on](problems/081-uniform-log-sampling-drops-rare-errors) |
 <!-- INDEX:END -->
 
 ## Run the tests
