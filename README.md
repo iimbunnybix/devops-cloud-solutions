@@ -98,6 +98,7 @@ Every problem folder has the same structure:
 | 081 | [Payment timeouts during an incident left no trace in the logs after "1% log sampling" was switched on](problems/081-uniform-log-sampling-drops-rare-errors) |
 | 082 | [Every evening scale-in restarted customers' video exports from zero, doubling wait times](problems/082-scale-in-terminates-busy-workers-mid-job) |
 | 083 | [API p99 latency jumped past 100 ms while the pods' CPU dashboard showed them at a third of their limit](problems/083-cpu-limit-throttling-p99-latency-at-low-average-cpu) |
+| 084 | [Error-rate alerts fired 30 times too often, and every stack trace showed up as dozens of unrelated "errors"](problems/084-multiline-stack-traces-split-into-many-log-events) |
 <!-- INDEX:END -->
 
 ## Run the tests
