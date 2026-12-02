@@ -100,6 +100,7 @@ Every problem folder has the same structure:
 | 083 | [API p99 latency jumped past 100 ms while the pods' CPU dashboard showed them at a third of their limit](problems/083-cpu-limit-throttling-p99-latency-at-low-average-cpu) |
 | 084 | [Error-rate alerts fired 30 times too often, and every stack trace showed up as dozens of unrelated "errors"](problems/084-multiline-stack-traces-split-into-many-log-events) |
 | 085 | [After a six-hour scheduler outage, 72 copies of the usage-sync job started in the same second](problems/085-scheduler-catch-up-fires-every-missed-run-at-once) |
+| 086 | [A 50% traffic bump scaled the checkout service from 10 to 50 pods in four minutes, then back to 15](problems/086-new-pod-warmup-cpu-triggers-runaway-scale-out) |
 <!-- INDEX:END -->
 
 ## Run the tests
