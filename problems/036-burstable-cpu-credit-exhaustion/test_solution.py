@@ -70,5 +70,22 @@ class FixExhaustionWarning(unittest.TestCase):
         self.assertFalse(should_warn(T3_LARGE, 50.0, [QUIET_PERCENT] * RECENT_WINDOW))
 
 
+class FixInvalidDemand(unittest.TestCase):
+    def test_missing_demand_sample_is_rejected_instead_of_wiping_balance(self):
+        with self.assertRaises(ValueError):
+            simulate(T3_LARGE, 864.0, [5.0, float("nan"), 5.0])
+
+    def test_demand_above_full_cpu_is_rejected(self):
+        with self.assertRaises(ValueError):
+            simulate(T3_LARGE, 864.0, [150.0])
+
+    def test_negative_demand_is_rejected(self):
+        with self.assertRaises(ValueError):
+            simulate(T3_LARGE, 0.0, [-100.0])
+
+    def test_full_cpu_demand_is_accepted(self):
+        self.assertEqual(simulate(T3_LARGE, 864.0, [100.0])[0].delivered_percent, 100.0)
+
+
 if __name__ == "__main__":
     unittest.main()

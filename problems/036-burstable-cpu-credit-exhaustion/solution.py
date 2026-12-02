@@ -12,6 +12,7 @@ time before that happens.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 MINUTES_PER_HOUR = 60
@@ -67,8 +68,21 @@ def credits_earned_per_minute(spec: BurstableSpec) -> float:
     return spec.credits_per_hour / MINUTES_PER_HOUR
 
 
+def validate_demand(demanded_percent: float) -> None:
+    """Reject demand that is missing (NaN) or outside 0-100%.
+
+    A NaN would fail every comparison and look like "out of credits", wiping
+    the balance; negative demand would mint credits out of thin air.
+    """
+    if not math.isfinite(demanded_percent):
+        raise ValueError(f"demand must be a finite number, got {demanded_percent}")
+    if demanded_percent < 0 or demanded_percent > FULL_CPU_PERCENT:
+        raise ValueError(f"demand must be between 0 and 100%, got {demanded_percent}")
+
+
 def simulate_minute(spec: BurstableSpec, balance: float, demanded_percent: float) -> Minute:
     """Spend credits for one minute; throttle when the balance cannot cover demand."""
+    validate_demand(demanded_percent)
     available = balance + credits_earned_per_minute(spec)
     needed = credits_needed(spec, demanded_percent)
     if needed <= available:
