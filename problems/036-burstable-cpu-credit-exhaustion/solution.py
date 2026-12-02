@@ -112,9 +112,12 @@ def minutes_until_exhaustion(spec: BurstableSpec, balance: float,
 
     Returns None when the instance is earning at least as fast as it spends.
     """
-    if not recent_percent:
+    # Skip missing samples (NaN) so one gap does not turn the average into NaN
+    # and silently suppress the warning.
+    finite_samples = [value for value in recent_percent if math.isfinite(value)]
+    if not finite_samples:
         return None
-    average = sum(recent_percent) / len(recent_percent)
+    average = sum(finite_samples) / len(finite_samples)
     net_burn = credits_needed(spec, average) - credits_earned_per_minute(spec)
     if net_burn <= 0:
         return None
@@ -123,7 +126,13 @@ def minutes_until_exhaustion(spec: BurstableSpec, balance: float,
 
 def should_warn(spec: BurstableSpec, balance: float, recent_percent: list[float],
                 warning_minutes: float = DEFAULT_WARNING_MINUTES) -> bool:
-    """Fire when credits will run out within ``warning_minutes`` (or already have)."""
+    """Fire when credits will run out within ``warning_minutes`` (or already have).
+
+    Raises ValueError for a missing or negative balance: an alert that answers
+    "all fine" when its input is missing would fail silent.
+    """
+    if not math.isfinite(balance) or balance < 0:
+        raise ValueError(f"credit balance must be a finite, non-negative number, got {balance}")
     # Once throttled, measured CPU sits at the baseline, so the burn rate looks
     # like zero. Keep firing on the balance itself or the alert would resolve.
     if balance < EXHAUSTED_BALANCE:

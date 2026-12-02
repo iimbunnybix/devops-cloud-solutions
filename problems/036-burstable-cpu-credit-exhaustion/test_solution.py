@@ -87,5 +87,22 @@ class FixInvalidDemand(unittest.TestCase):
         self.assertEqual(simulate(T3_LARGE, 864.0, [100.0])[0].delivered_percent, 100.0)
 
 
+class FixMissingAlertInputs(unittest.TestCase):
+    def test_missing_balance_is_rejected_instead_of_reporting_healthy(self):
+        with self.assertRaises(ValueError):
+            should_warn(T3_LARGE, float("nan"), [60.0] * 30)
+
+    def test_negative_balance_is_rejected(self):
+        with self.assertRaises(ValueError):
+            should_warn(T3_LARGE, -5.0, [60.0] * 30)
+
+    def test_one_missing_cpu_sample_does_not_suppress_the_warning(self):
+        recent = [60.0] * 29 + [float("nan")]
+        self.assertTrue(should_warn(T3_LARGE, 50.0, recent))
+
+    def test_window_of_only_missing_samples_gives_no_prediction(self):
+        self.assertIsNone(minutes_until_exhaustion(T3_LARGE, 50.0, [float("nan")] * 3))
+
+
 if __name__ == "__main__":
     unittest.main()
