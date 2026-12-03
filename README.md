@@ -102,6 +102,7 @@ Every problem folder has the same structure:
 | 085 | [After a six-hour scheduler outage, 72 copies of the usage-sync job started in the same second](problems/085-scheduler-catch-up-fires-every-missed-run-at-once) |
 | 086 | [A 50% traffic bump scaled the checkout service from 10 to 50 pods in four minutes, then back to 15](problems/086-new-pod-warmup-cpu-triggers-runaway-scale-out) |
 | 087 | [A production checkout outage never paged because the staging cluster was switched off](problems/087-inhibit-rule-without-equal-labels-staging-outage-mutes-prod-pages) |
+| 088 | [The load test reported p99 = 5 ms, then real users hit 2-second freezes in production](problems/088-load-test-coordinated-omission-hides-multi-second-stalls) |
 <!-- INDEX:END -->
 
 ## Run the tests
