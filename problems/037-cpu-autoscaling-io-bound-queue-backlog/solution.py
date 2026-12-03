@@ -89,6 +89,12 @@ class SimResult:
         """Worst queueing delay: backlog divided by that minute's capacity."""
         worst = 0.0
         for workers, backlog in zip(self.workers, self.backlog):
+            # Scale-to-zero: an empty queue with no workers costs nothing, but
+            # waiting messages with no workers will wait until a scale-up.
+            if workers == 0:
+                if backlog > 0:
+                    return math.inf
+                continue
             capacity = workers * MESSAGES_PER_WORKER_PER_MINUTE
             worst = max(worst, backlog / capacity)
         return worst
@@ -96,6 +102,10 @@ class SimResult:
 
 def process_one_minute(workers: int, backlog: int, arrivals: int) -> tuple[int, float]:
     """Return (new backlog, average CPU per worker) after one minute of work."""
+    # With min_workers=0 the fleet can be empty: nothing is processed and
+    # there is no worker to report CPU for.
+    if workers == 0:
+        return backlog + arrivals, 0.0
     capacity = workers * MESSAGES_PER_WORKER_PER_MINUTE
     available = backlog + arrivals
     processed = min(capacity, available)

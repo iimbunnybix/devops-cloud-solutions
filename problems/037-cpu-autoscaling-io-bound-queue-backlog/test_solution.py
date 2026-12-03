@@ -1,7 +1,9 @@
+import math
 import unittest
 
-from solution import (MESSAGES_PER_WORKER_PER_MINUTE, QueueMetrics, ScalerLimits,
-                      backlog_scaler, campaign_traffic, naive_cpu_scaler, simulate)
+from solution import (MESSAGES_PER_WORKER_PER_MINUTE, QueueMetrics, ScalerLimits, SimResult,
+                      backlog_scaler, campaign_traffic, naive_cpu_scaler, process_one_minute,
+                      simulate)
 
 LIMITS = ScalerLimits(min_workers=4, max_workers=40)
 START_WORKERS = 4
@@ -64,6 +66,22 @@ class FixBacklogScaling(unittest.TestCase):
     def test_empty_queue_falls_back_to_min_workers(self):
         metrics = QueueMetrics(12, 0, 0, 0.0)
         self.assertEqual(backlog_scaler(metrics, LIMITS), 4)
+
+    def test_scale_to_zero_then_back_up_does_not_crash(self):
+        scale_to_zero = ScalerLimits(min_workers=0, max_workers=40)
+        result = simulate([0, 100, 0], backlog_scaler, scale_to_zero, start_workers=1)
+        # Minute 1 has no workers, so its 100 messages wait; minute 2 drains them.
+        self.assertEqual(result.workers, [1, 0, 1])
+        self.assertEqual(result.backlog, [0, 100, 0])
+
+    def test_zero_workers_process_nothing_and_report_zero_cpu(self):
+        self.assertEqual(process_one_minute(0, 50, 100), (150, 0.0))
+
+    def test_waiting_messages_with_no_workers_is_an_unbounded_wait(self):
+        self.assertEqual(SimResult(workers=[0], backlog=[100]).max_wait_minutes(), math.inf)
+
+    def test_idle_minute_with_no_workers_adds_no_wait(self):
+        self.assertEqual(SimResult(workers=[0, 2], backlog=[0, 300]).max_wait_minutes(), 0.5)
 
     def test_negative_backlog_is_rejected(self):
         with self.assertRaises(ValueError):
