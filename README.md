@@ -104,6 +104,7 @@ Every problem folder has the same structure:
 | 087 | [A production checkout outage never paged because the staging cluster was switched off](problems/087-inhibit-rule-without-equal-labels-staging-outage-mutes-prod-pages) |
 | 088 | [The load test reported p99 = 5 ms, then real users hit 2-second freezes in production](problems/088-load-test-coordinated-omission-hides-multi-second-stalls) |
 | 089 | [On-call was paged 17 times in one hour for a single checkout incident](problems/089-error-rate-hovering-at-threshold-pages-on-call-17-times) |
+| 090 | [A pricing hotfix vanished from production 3 minutes after it was deployed](problems/090-slow-pipeline-for-older-commit-finishes-last-rolls-prod-back) |
 <!-- INDEX:END -->
 
 ## Run the tests
