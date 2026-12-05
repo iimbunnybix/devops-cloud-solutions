@@ -106,6 +106,7 @@ Every problem folder has the same structure:
 | 089 | [On-call was paged 17 times in one hour for a single checkout incident](problems/089-error-rate-hovering-at-threshold-pages-on-call-17-times) |
 | 090 | [A pricing hotfix vanished from production 3 minutes after it was deployed](problems/090-slow-pipeline-for-older-commit-finishes-last-rolls-prod-back) |
 | 091 | [A third of checkouts were rejected for an hour, but the availability SLO dashboard read 99.84%](problems/091-load-shedder-429s-counted-as-client-errors-slo-shows-99-9) |
+| 092 | [Customers hit certificate errors on one connection in four while the expiry monitor said 61 days left](problems/092-cert-monitor-checks-one-dns-record-stale-node-serves-expiring-cert) |
 <!-- INDEX:END -->
 
 ## Run the tests
