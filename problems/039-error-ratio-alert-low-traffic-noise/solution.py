@@ -9,12 +9,15 @@ misses a real outage in the evening.
 
 The fix keeps the ratio but only trusts it once the window holds enough
 requests (MIN_REQUESTS) and enough failures (MIN_FAILED_REQUESTS, an
-absolute floor). A separate low-traffic rule still pages when most of the
-few requests are failing. Counts come from a sliding window of per-minute
+absolute floor). With less traffic it pages when even the pessimistic end of
+a 95% confidence interval for the error ratio (the Wilson lower bound) is
+above the threshold, so a sustained 40% failure rate on a quiet service
+still pages. Counts come from a sliding window of per-minute
 buckets driven by an injectable clock, so tests replay a whole day.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Callable
 
@@ -25,8 +28,8 @@ ERROR_RATIO_THRESHOLD = 0.05        # page when more than 5% of requests fail
 MIN_REQUESTS = 200
 # Never page for fewer failed requests than this, whatever the ratio.
 MIN_FAILED_REQUESTS = 10
-# With little traffic, page only if most requests are failing.
-LOW_TRAFFIC_ERROR_RATIO = 0.5
+# z-score for a 95% two-sided confidence interval, used with little traffic.
+CONFIDENCE_Z = 1.96
 
 
 @dataclass
@@ -93,6 +96,22 @@ def naive_count_alert(counts: WindowCounts, max_failed: int) -> bool:
     return counts.failed > max_failed
 
 
+def wilson_lower_bound(failed: int, requests: int, z: float = CONFIDENCE_Z) -> float:
+    """Lowest error ratio consistent with the sample at the chosen confidence.
+
+    With few requests the observed ratio is noisy; the lower bound only
+    climbs above the threshold when the failures are too many to be bad luck.
+    """
+    if requests == 0:
+        return 0.0
+    observed = failed / requests
+    z_squared = z * z
+    centre = observed + z_squared / (2 * requests)
+    spread = z * math.sqrt(observed * (1 - observed) / requests
+                           + z_squared / (4 * requests * requests))
+    return (centre - spread) / (1 + z_squared / requests)
+
+
 def volume_aware_alert(counts: WindowCounts) -> bool:
     """Fixed alert: a ratio rule that only trusts windows with enough data."""
     # Absolute floor: a few failures are never worth waking someone up for.
@@ -100,9 +119,11 @@ def volume_aware_alert(counts: WindowCounts) -> bool:
         return False
     if counts.requests >= MIN_REQUESTS:
         return counts.error_ratio() > ERROR_RATIO_THRESHOLD
-    # Quiet hours: too few requests for a 5% ratio to mean anything, but a
-    # service failing most of them is still down.
-    return counts.error_ratio() >= LOW_TRAFFIC_ERROR_RATIO
+    # Quiet hours: the raw ratio is noisy, so page only when the error ratio
+    # is above the threshold even at the low end of its confidence interval.
+    # This rises smoothly with failures, unlike a fixed "50% failing" switch.
+    lower_bound = wilson_lower_bound(counts.failed, counts.requests)
+    return lower_bound > ERROR_RATIO_THRESHOLD
 
 
 @dataclass

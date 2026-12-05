@@ -83,8 +83,22 @@ class FixVolumeAwareAlert(unittest.TestCase):
     def test_low_traffic_total_outage_still_pages(self):
         self.assertTrue(volume_aware_alert(WindowCounts(requests=12, failed=12)))
 
-    def test_low_traffic_with_minority_failing_does_not_page(self):
-        self.assertFalse(volume_aware_alert(WindowCounts(requests=150, failed=20)))
+    def test_low_traffic_ratio_just_over_threshold_does_not_page(self):
+        # 11 of 199 is 5.5%, but that small a sample cannot tell it from 5%.
+        self.assertFalse(volume_aware_alert(WindowCounts(requests=199, failed=11)))
+
+    def test_low_traffic_service_with_42_percent_errors_pages(self):
+        # 19 requests a minute, 8 of them failing, for an hour.
+        traffic = steady_traffic(20, 19, 0) + steady_traffic(60, 19, 8)
+        self.assertEqual(replay(traffic, volume_aware_alert), [21])
+
+    def test_more_failures_at_the_same_volume_never_stop_a_page(self):
+        for requests in range(1, MIN_REQUESTS):
+            was_firing = False
+            for failed in range(requests + 1):
+                firing = volume_aware_alert(WindowCounts(requests, failed))
+                self.assertFalse(was_firing and not firing, (requests, failed))
+                was_firing = firing
 
     def test_night_outage_pages_once_ten_requests_have_failed(self):
         pages = replay(steady_traffic(30, requests=1, failed=1), volume_aware_alert)

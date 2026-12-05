@@ -36,9 +36,13 @@ trusts it when the window has enough data:
    in the window never page, whatever the ratio.
 2. **Ratio with minimum volume**: with at least `MIN_REQUESTS` (200)
    requests in the window, page when more than 5% fail.
-3. **Low-traffic rule**: with fewer requests than that, page only when at
-   least half of them fail, so a real night-time outage still pages (after 10
-   failed requests, which at one request a minute is 10 minutes).
+3. **Low-traffic rule**: with fewer requests than that, page when the
+   Wilson lower bound of the error ratio (95% confidence) is above 5%. The
+   bound grows smoothly with failures, so more failures never switch a page
+   off: 11 failures in 199 requests (5.5%) stays quiet because the sample is
+   too small to tell it from 5%, while 80 failures in 190 requests (42%)
+   pages. A total night-time outage still pages after 10 failed requests,
+   which at one request a minute is 10 minutes.
 
 Counts come from `SlidingWindowCounter`, which keeps per-minute buckets for
 the last 10 minutes and drops older ones. It reads time from an injected
