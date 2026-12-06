@@ -108,6 +108,7 @@ Every problem folder has the same structure:
 | 091 | [A third of checkouts were rejected for an hour, but the availability SLO dashboard read 99.84%](problems/091-load-shedder-429s-counted-as-client-errors-slo-shows-99-9) |
 | 092 | [Customers hit certificate errors on one connection in four while the expiry monitor said 61 days left](problems/092-cert-monitor-checks-one-dns-record-stale-node-serves-expiring-cert) |
 | 093 | [A one-line routing-rule change took down all six regions at the same minute, leaving nowhere to fail over](problems/093-global-config-push-breaks-every-region-at-once) |
+| 094 | [One region went down and took the other two with it, although every region's capacity dashboard was green at 65%](problems/094-region-failover-overloads-survivor-cascading-outage) |
 <!-- INDEX:END -->
 
 ## Run the tests
