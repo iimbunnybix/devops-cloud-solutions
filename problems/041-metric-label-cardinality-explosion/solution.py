@@ -65,7 +65,7 @@ class GuardedRegistry(NaiveRegistry):
         if key not in self.values and self._budget_used(metric):
             # WHY: a new series would exceed the budget. Count the sample in
             # the overflow series so totals and error rates stay correct.
-            key = series_key(metric, self._overflow_labels(kept))
+            key = series_key(metric, self._overflow_labels(metric))
             self.overflowed_samples[metric] = self.overflowed_samples.get(metric, 0) + 1
         if key not in self.values:
             self.series_per_metric[metric] = self.series_per_metric.get(metric, 0) + 1
@@ -89,7 +89,14 @@ class GuardedRegistry(NaiveRegistry):
         """
         return self.series_per_metric.get(metric, 0) >= self.max_series_per_metric - 1
 
-    @staticmethod
-    def _overflow_labels(labels: Labels) -> Labels:
-        """Same label names, every value replaced by the overflow marker."""
-        return {name: OVERFLOW_VALUE for name in labels}
+    def _overflow_labels(self, metric: str) -> Labels:
+        """Every allow-listed label name, each value set to the overflow marker.
+
+        WHY: using the metric's full allow-list (not the sample's labels) gives
+        exactly one overflow series per metric, even when samples carry
+        different subsets of labels (e.g. ``status`` missing on timeouts).
+        """
+        overflow: Labels = {}
+        for name in self.allowed_labels.get(metric, set()):
+            overflow[name] = OVERFLOW_VALUE
+        return overflow

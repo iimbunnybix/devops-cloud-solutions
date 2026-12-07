@@ -82,6 +82,16 @@ class FixWithAllowListAndBudget(unittest.TestCase):
         registry.inc("m", {"b": "2", "a": "1"})
         self.assertEqual(registry.series_count(), 1)
 
+    def test_samples_with_different_label_subsets_share_one_overflow_series(self):
+        registry = GuardedRegistry({"m": {"route", "status", "user_id"}}, max_series_per_metric=3)
+        samples = [{"route": "a"}, {"route": "b"}, {"route": "c"},
+                   {"route": "d", "status": "500"}, {"user_id": "u1"},
+                   {"route": "e", "user_id": "u2"}]
+        for labels in samples:
+            registry.inc("m", labels)
+        self.assertEqual(registry.series_count(), 3)
+        self.assertEqual(registry.total("m"), len(samples))
+
     def test_budget_below_one_is_rejected(self):
         with self.assertRaises(ValueError):
             GuardedRegistry({}, max_series_per_metric=0)
