@@ -110,6 +110,7 @@ Every problem folder has the same structure:
 | 093 | [A one-line routing-rule change took down all six regions at the same minute, leaving nowhere to fail over](problems/093-global-config-push-breaks-every-region-at-once) |
 | 094 | [One region went down and took the other two with it, although every region's capacity dashboard was green at 65%](problems/094-region-failover-overloads-survivor-cascading-outage) |
 | 095 | [Checkout latency climbed for three hours during a flash sale, with the autoscaler stuck at its max and no one paged](problems/095-autoscaler-pinned-at-max-replicas-nobody-paged) |
+| 096 | [The nightly "delete stale preview namespaces" script wiped twelve production services](problems/096-preview-cleanup-script-ran-against-production-context) |
 <!-- INDEX:END -->
 
 ## Run the tests
