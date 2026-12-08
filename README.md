@@ -112,6 +112,7 @@ Every problem folder has the same structure:
 | 095 | [Checkout latency climbed for three hours during a flash sale, with the autoscaler stuck at its max and no one paged](problems/095-autoscaler-pinned-at-max-replicas-nobody-paged) |
 | 096 | [The nightly "delete stale preview namespaces" script wiped twelve production services](problems/096-preview-cleanup-script-ran-against-production-context) |
 | 097 | [Queue-depth alert paged on-call every night at 02:00, but a stuck consumer went unnoticed for 84 minutes](problems/097-queue-depth-alert-pages-nightly-batch-misses-stuck-consumer) |
+| 098 | [5% of photo uploads failed for an hour while the fleet disk alert showed 57% and stayed green](problems/098-fleet-average-disk-alert-hides-one-full-host) |
 <!-- INDEX:END -->
 
 ## Run the tests
