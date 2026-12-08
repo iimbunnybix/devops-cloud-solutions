@@ -67,8 +67,21 @@ class FixWaitForOldTtl(unittest.TestCase):
         stale, _total, _longest, stuck = stale_answers_after(cutover)
         self.assertEqual((stale, stuck), (0, 0))
 
-    def test_old_server_retires_one_low_ttl_after_cutover(self):
-        self.assertEqual(safe_retire_time(DAY, LOW_TTL), DAY + LOW_TTL)
+    def test_old_server_retires_one_low_ttl_after_safe_cutover(self):
+        history = history_with_cutover(DAY)
+        self.assertEqual(safe_retire_time(history, DAY), DAY + LOW_TTL)
+
+    def test_early_cutover_keeps_old_server_until_long_ttl_answers_expire(self):
+        # Cutover only 1 h after lowering the TTL: 24 h answers are still cached.
+        history = history_with_cutover(HOUR)
+        self.assertEqual(safe_retire_time(history, HOUR), DAY)
+
+    def test_no_resolver_returns_old_ip_after_retire_time_of_early_cutover(self):
+        retire_at = safe_retire_time(history_with_cutover(HOUR), HOUR)
+        zone = AuthoritativeZone(history_with_cutover(HOUR))
+        resolver = CachingResolver()
+        resolver.lookup(-10, zone)
+        self.assertEqual(resolver.lookup(retire_at, zone), NEW_IP)
 
     def test_earlier_long_ttl_version_still_counts(self):
         history = [RecordVersion(-10 * DAY, OLD_IP, 7 * DAY),

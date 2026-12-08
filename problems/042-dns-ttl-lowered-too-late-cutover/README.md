@@ -45,9 +45,11 @@ every 10 minutes, seeded), cutting over one hour after lowering the TTL:
   its TTL. With a 24-hour TTL lowered at time 0 this is 24 hours; if an even
   older version had a 7-day TTL and was served until 1 day before the change,
   it is 6 days.
-- **`safe_retire_time(cutover_at, ttl_at_cutover)`** is when the old servers
-  may be turned off: answers fetched just before the cutover still point at
-  them for one (low) TTL.
+- **`safe_retire_time(history, cutover_at)`** is when the old servers may be
+  turned off: the latest expiry of any answer handed out before the cutover.
+  After a correct cutover that is one (low) TTL later; after a too-early
+  cutover (1 hour after lowering a 24-hour TTL) it is still 24 hours after the
+  TTL change, because the long-TTL answers are still cached.
 
 The fixed runbook: lower the TTL at least one *old* TTL before the migration
 (for a 24-hour TTL, the day before), cut over at or after

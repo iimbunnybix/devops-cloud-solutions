@@ -79,6 +79,12 @@ def safe_cutover_time(history: list[RecordVersion], ttl_lowered_at: float) -> fl
     return latest_expiry
 
 
-def safe_retire_time(cutover_at: float, ttl_at_cutover: int) -> float:
-    """The old server must keep serving until the last pre-cutover answer expires."""
-    return cutover_at + ttl_at_cutover
+def safe_retire_time(history: list[RecordVersion], cutover_at: float) -> float:
+    """The old server must keep serving until the last pre-cutover answer expires.
+
+    WHY the whole history: if the cutover happened before ``safe_cutover_time``,
+    answers handed out under the old long TTL are still cached, not just those
+    from the last low-TTL window. This is the same calculation as
+    ``safe_cutover_time``, measured at the cutover instead of the TTL change.
+    """
+    return safe_cutover_time(history, cutover_at)
