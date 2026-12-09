@@ -99,6 +99,11 @@ class FixWatermark(unittest.TestCase):
         store.add(Batch("a", 100, 101, {}))
         self.assertEqual(store.watermark(as_of=200), float("-inf"))
 
+    def test_host_that_never_shipped_is_data_delayed_not_traffic_drop(self):
+        store = RequestCountStore(["a", "b"])
+        store.add(Batch("a", 120, 121, {second: 100 for second in range(120)}))
+        self.assertEqual(watermark_traffic_check(store, 200.0, 6000), Verdict.DATA_DELAYED)
+
     def test_complete_minute_end_rounds_down(self):
         self.assertEqual(last_complete_minute_end(1199.0), 1140)
         self.assertEqual(last_complete_minute_end(1200.0), 1200)

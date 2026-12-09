@@ -11,6 +11,7 @@ minute that ends before it. If the watermark falls too far behind, it reports
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from enum import Enum
 
@@ -102,7 +103,13 @@ def last_complete_minute_end(watermark: float) -> float:
 def watermark_traffic_check(store: RequestCountStore, now: float,
                             expected_per_minute: float) -> Verdict:
     """Fixed alert: judge traffic only on a minute whose data is complete."""
-    minute_end = last_complete_minute_end(store.watermark(as_of=now))
+    watermark = store.watermark(as_of=now)
+    # A host that has never shipped leaves the watermark at -inf. No minute
+    # is complete yet, so this is delayed data, not a traffic drop (and
+    # -inf // 60 would be NaN, which fails every comparison below).
+    if math.isinf(watermark):
+        return Verdict.DATA_DELAYED
+    minute_end = last_complete_minute_end(watermark)
     # If even the newest complete minute is old, the shippers or the pipeline
     # are stuck. That needs attention, but it is not a traffic drop.
     if now - minute_end > MAX_DATA_DELAY_S:
