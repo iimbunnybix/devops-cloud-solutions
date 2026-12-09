@@ -113,6 +113,7 @@ Every problem folder has the same structure:
 | 096 | [The nightly "delete stale preview namespaces" script wiped twelve production services](problems/096-preview-cleanup-script-ran-against-production-context) |
 | 097 | [Queue-depth alert paged on-call every night at 02:00, but a stuck consumer went unnoticed for 84 minutes](problems/097-queue-depth-alert-pages-nightly-batch-misses-stuck-consumer) |
 | 098 | [5% of photo uploads failed for an hour while the fleet disk alert showed 57% and stayed green](problems/098-fleet-average-disk-alert-hides-one-full-host) |
+| 099 | [Log disk filled up on the API hosts even though cleanup "only kept 7 log files"](problems/099-count-based-log-retention-one-debug-day-fills-disk) |
 <!-- INDEX:END -->
 
 ## Run the tests
