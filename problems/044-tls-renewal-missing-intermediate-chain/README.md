@@ -36,7 +36,10 @@ after deploy:
 
 1. **`build_path`** walks from the leaf to a trusted root using only the
    certificates in the bundle. Only CA certificates may act as issuers, and
-   loops or over-long chains are rejected. The error names the missing issuer.
+   loops or over-long chains are rejected. When several CA certificates share
+   a subject (a cross-signed intermediate), each one is tried in turn, so the
+   result never depends on the order of the pool. The error names the missing
+   issuer.
 2. **`strict_client_verifies`** is what a mobile app or server-side client
    sees. In the tests, the leaf-only bundle passes the old browser-style
    check (intermediate cached) but fails this one.

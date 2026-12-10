@@ -40,12 +40,17 @@ class ChainError(Exception):
     """No path from the leaf to a trusted root could be built."""
 
 
-def find_issuer(cert: Certificate, candidates: list[Certificate]) -> Certificate | None:
-    """Return the CA certificate in ``candidates`` that issued ``cert``."""
+def find_issuers(cert: Certificate, candidates: list[Certificate]) -> list[Certificate]:
+    """Return every CA certificate in ``candidates`` that could have issued ``cert``.
+
+    There can be more than one: an intermediate cross-signed by an old and a
+    new root has two certificates with the same subject.
+    """
+    issuers = []
     for candidate in candidates:
         if candidate.is_ca and candidate.subject == cert.issuer:
-            return candidate
-    return None
+            issuers.append(candidate)
+    return issuers
 
 
 def build_path(leaf: Certificate, available: list[Certificate],
@@ -53,23 +58,36 @@ def build_path(leaf: Certificate, available: list[Certificate],
     """Walk from the leaf to a trusted root using only ``available`` certs.
 
     Returns the leaf and the intermediates, in order. Raises ChainError naming
-    the first issuer that could not be found.
+    the first problem found when no path reaches a trusted root.
     """
-    path = [leaf]
-    current = leaf
-    for _ in range(MAX_CHAIN_DEPTH):
-        # Clients trust a chain once a certificate is signed by a root they
-        # already have; the root itself does not need to be sent.
-        if current.issuer in trusted_roots:
-            return path
-        issuer = find_issuer(current, available)
-        if issuer is None:
-            raise ChainError(f"missing issuer certificate {current.issuer!r}")
-        if issuer in path:
-            raise ChainError(f"certificate loop at {issuer.subject!r}")
-        path.append(issuer)
-        current = issuer
-    raise ChainError("chain is longer than the maximum depth")
+    return extend_path([leaf], available, trusted_roots)
+
+
+def extend_path(path: list[Certificate], available: list[Certificate],
+                trusted_roots: set[str]) -> list[Certificate]:
+    """Depth-first: try each possible issuer of the last cert until one works."""
+    if len(path) > MAX_CHAIN_DEPTH:
+        raise ChainError("chain is longer than the maximum depth")
+    current = path[-1]
+    # Clients trust a chain once a certificate is signed by a root they
+    # already have; the root itself does not need to be sent.
+    if current.issuer in trusted_roots:
+        return path
+    issuers = find_issuers(current, available)
+    if not issuers:
+        raise ChainError(f"missing issuer certificate {current.issuer!r}")
+    first_error: ChainError | None = None
+    for issuer in issuers:
+        try:
+            if issuer in path:
+                raise ChainError(f"certificate loop at {issuer.subject!r}")
+            return extend_path(path + [issuer], available, trusted_roots)
+        except ChainError as error:
+            # Keep the first failure so the message points at the most
+            # likely culprit, but carry on: another issuer may still work.
+            if first_error is None:
+                first_error = error
+    raise first_error
 
 
 def verifies(served: list[Certificate], trusted_roots: set[str],

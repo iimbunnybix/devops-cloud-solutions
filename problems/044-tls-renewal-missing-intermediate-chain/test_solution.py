@@ -102,5 +102,32 @@ class FixDeployGate(unittest.TestCase):
             assemble_bundle(LEAF, [UNRELATED_CA], TRUSTED_ROOTS)
 
 
+class FixCrossSignedIntermediates(unittest.TestCase):
+    """Two CA certificates can share a subject (an intermediate cross-signed
+    by an old and a new root). The path builder must try both."""
+
+    OLD_ROOT_NAME = "Legacy Root CA X3"
+    CROSS_SIGNED = Certificate("Example Issuing CA R3", "Legacy Root CA X3", is_ca=True)
+
+    def test_assembly_works_when_untrusted_cross_sign_is_listed_first(self):
+        bundle = assemble_bundle(LEAF, [self.CROSS_SIGNED, INTERMEDIATE], TRUSTED_ROOTS)
+        self.assertEqual(bundle, [LEAF, INTERMEDIATE])
+
+    def test_assembly_works_when_trusted_cross_sign_is_listed_first(self):
+        bundle = assemble_bundle(LEAF, [INTERMEDIATE, self.CROSS_SIGNED], TRUSTED_ROOTS)
+        self.assertEqual(bundle, [LEAF, INTERMEDIATE])
+
+    def test_bundle_with_both_cross_signs_verifies_for_strict_clients(self):
+        served = [LEAF, self.CROSS_SIGNED, INTERMEDIATE]
+        self.assertTrue(strict_client_verifies(served, TRUSTED_ROOTS))
+
+    def test_bundle_with_both_cross_signs_passes_the_gate(self):
+        self.assertTrue(deploy_gate([LEAF, self.CROSS_SIGNED, INTERMEDIATE], TRUSTED_ROOTS))
+
+    def test_missing_root_is_still_reported_when_no_cross_sign_reaches_trust(self):
+        with self.assertRaisesRegex(ChainError, "Legacy Root CA X3"):
+            build_path(LEAF, [self.CROSS_SIGNED], TRUSTED_ROOTS)
+
+
 if __name__ == "__main__":
     unittest.main()
