@@ -115,6 +115,7 @@ Every problem folder has the same structure:
 | 098 | [5% of photo uploads failed for an hour while the fleet disk alert showed 57% and stayed green](problems/098-fleet-average-disk-alert-hides-one-full-host) |
 | 099 | [Log disk filled up on the API hosts even though cleanup "only kept 7 log files"](problems/099-count-based-log-retention-one-debug-day-fills-disk) |
 | 100 | [Control plane was back after a 2-hour outage, but half the agent fleet stayed offline for another hour](problems/100-uncapped-reconnect-backoff-fleet-offline-hours-after-recovery) |
+| 101 | [Pods stuck in ImagePullBackOff during a node upgrade because the registry cleanup had deleted the image production was running](problems/101-pods-stuck-in-imagepullbackoff-after-registry-cleanup-deleted-the-running-image) |
 <!-- INDEX:END -->
 
 ## Run the tests
