@@ -118,6 +118,7 @@ Every problem folder has the same structure:
 | 101 | [Pods stuck in ImagePullBackOff during a node upgrade because the registry cleanup had deleted the image production was running](problems/101-pods-stuck-in-imagepullbackoff-after-registry-cleanup-deleted-the-running-image) |
 | 102 | [On-call acknowledged a warning at 2 a.m., and nobody was paged again as it became a three-hour outage](problems/102-on-call-acknowledged-a-warning-at-2am-and-nobody-was-paged-as-it-became-a-three-hour-outage) |
 | 103 | [Scale-out during a traffic spike added no capacity: new instances were killed while booting](problems/103-scale-out-during-a-traffic-spike-added-no-capacity-new-instances-were-killed-while-booting) |
+| 104 | [Every deploy took 30 seconds per pod and dropped requests: the app never received SIGTERM](problems/104-every-deploy-took-30-seconds-per-pod-and-dropped-requests-the-app-never-received-sigterm) |
 <!-- INDEX:END -->
 
 ## Run the tests
