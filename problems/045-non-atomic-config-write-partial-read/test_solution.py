@@ -104,6 +104,20 @@ class FixValidatingReloader(ConfigDirTestCase):
         self.path.unlink()
         self.assertEqual(reloader.reload(), OLD_CONFIG)
 
+    def test_directory_at_config_path_keeps_last_good_config(self):
+        reloader = ConfigReloader(self.path)
+        reloader.reload()
+        self.path.unlink()
+        self.path.mkdir()
+        self.assertEqual(reloader.reload(), OLD_CONFIG)
+        self.assertEqual(reloader.rejected_reloads, 1)
+
+    def test_startup_with_unreadable_path_fails_with_config_error(self):
+        self.path.unlink()
+        self.path.mkdir()
+        with self.assertRaises(ConfigError):
+            ConfigReloader(self.path).reload()
+
     def test_startup_with_bad_file_fails_loudly(self):
         self.path.write_bytes(b"{")
         with self.assertRaises(ConfigError):

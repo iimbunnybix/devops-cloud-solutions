@@ -151,7 +151,9 @@ class ConfigReloader:
         try:
             self.current = parse_config(self.path.read_bytes())
             self.last_error = None
-        except (ConfigError, FileNotFoundError) as error:
+        # OSError covers a missing file, a permission error, a directory at
+        # the path or a disk I/O error: none of them may stop a running service.
+        except (ConfigError, OSError) as error:
             self.rejected_reloads += 1
             self.last_error = str(error)
             if self.current is None:
