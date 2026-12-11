@@ -117,6 +117,7 @@ Every problem folder has the same structure:
 | 100 | [Control plane was back after a 2-hour outage, but half the agent fleet stayed offline for another hour](problems/100-uncapped-reconnect-backoff-fleet-offline-hours-after-recovery) |
 | 101 | [Pods stuck in ImagePullBackOff during a node upgrade because the registry cleanup had deleted the image production was running](problems/101-pods-stuck-in-imagepullbackoff-after-registry-cleanup-deleted-the-running-image) |
 | 102 | [On-call acknowledged a warning at 2 a.m., and nobody was paged again as it became a three-hour outage](problems/102-on-call-acknowledged-a-warning-at-2am-and-nobody-was-paged-as-it-became-a-three-hour-outage) |
+| 103 | [Scale-out during a traffic spike added no capacity: new instances were killed while booting](problems/103-scale-out-during-a-traffic-spike-added-no-capacity-new-instances-were-killed-while-booting) |
 <!-- INDEX:END -->
 
 ## Run the tests
