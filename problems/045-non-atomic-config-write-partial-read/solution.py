@@ -14,6 +14,7 @@ good config when a file is unreadable, so even a bad deploy cannot take it down.
 """
 from __future__ import annotations
 
+import errno
 import json
 import os
 import tempfile
@@ -41,6 +42,15 @@ class InterruptedWriter:
         """Write only the first part of ``data``, then 'pause'."""
         handle.write(data[: self.stop_after_bytes])
         handle.flush()
+
+
+class DiskFullWriter:
+    """Fake writer that writes a few bytes and then fails like a full disk."""
+
+    def write(self, handle, data: bytes) -> None:
+        """Write a prefix of ``data`` and raise ENOSPC."""
+        handle.write(data[:10])
+        raise OSError(errno.ENOSPC, "No space left on device")
 
 
 class CompleteWriter:
@@ -78,15 +88,28 @@ def atomic_write_config(path: Path, config: dict, writer=None) -> None:
     # within one filesystem, and /tmp is often a different one.
     descriptor, temp_name = tempfile.mkstemp(dir=path.parent, prefix=path.name, suffix=TEMP_SUFFIX)
     data = encode_config(config)
-    with os.fdopen(descriptor, "wb") as handle:
-        writer.write(handle, data)
-        handle.flush()
-        # fsync before rename, so a power cut cannot leave a renamed but empty file.
-        os.fsync(handle.fileno())
-    if os.path.getsize(temp_name) != len(data):
-        os.remove(temp_name)
-        raise OSError("config write was interrupted; live file left unchanged")
-    os.replace(temp_name, path)
+    try:
+        with os.fdopen(descriptor, "wb") as handle:
+            writer.write(handle, data)
+            handle.flush()
+            # fsync before rename, so a power cut cannot leave a renamed but empty file.
+            os.fsync(handle.fileno())
+        if os.path.getsize(temp_name) != len(data):
+            raise OSError("config write was interrupted; live file left unchanged")
+        os.replace(temp_name, path)
+    except BaseException:
+        # Any failure (short write, ENOSPC, EIO) must not leave a stray temp
+        # file behind: repeated failed deploys would slowly fill the disk.
+        remove_if_present(temp_name)
+        raise
+
+
+def remove_if_present(file_name: str) -> None:
+    """Delete a file, ignoring the case where it is already gone."""
+    try:
+        os.remove(file_name)
+    except FileNotFoundError:
+        pass
 
 
 def parse_config(raw: bytes) -> dict:

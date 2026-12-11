@@ -4,7 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from solution import (TEMP_SUFFIX, ConfigError, ConfigReloader, InterruptedWriter,
+from solution import (TEMP_SUFFIX, ConfigError, ConfigReloader, DiskFullWriter,
+                      InterruptedWriter,
                       atomic_write_config, encode_config, naive_reload,
                       naive_write_config, parse_config, sample_config)
 
@@ -55,6 +56,12 @@ class FixAtomicWrite(ConfigDirTestCase):
             atomic_write_config(self.path, NEW_CONFIG, InterruptedWriter(stop_after_bytes=10))
         leftovers = [name for name in os.listdir(self.directory) if name.endswith(TEMP_SUFFIX)]
         self.assertEqual(leftovers, [])
+
+    def test_failing_writer_leaves_no_temp_file_and_old_config(self):
+        with self.assertRaises(OSError):
+            atomic_write_config(self.path, NEW_CONFIG, DiskFullWriter())
+        self.assertEqual(os.listdir(self.directory), ["routes.json"])
+        self.assertEqual(parse_config(self.path.read_bytes()), OLD_CONFIG)
 
     def test_complete_write_replaces_the_file(self):
         atomic_write_config(self.path, NEW_CONFIG)
