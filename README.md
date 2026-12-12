@@ -120,6 +120,7 @@ Every problem folder has the same structure:
 | 103 | [Scale-out during a traffic spike added no capacity: new instances were killed while booting](problems/103-scale-out-during-a-traffic-spike-added-no-capacity-new-instances-were-killed-while-booting) |
 | 104 | [Every deploy took 30 seconds per pod and dropped requests: the app never received SIGTERM](problems/104-every-deploy-took-30-seconds-per-pod-and-dropped-requests-the-app-never-received-sigterm) |
 | 105 | [Release 1.10 was deployed as 1.1 and Norway vanished from the rollout: the config loader guessed types](problems/105-release-1-10-was-deployed-as-1-1-and-norway-vanished-because-the-config-loader-guessed-types) |
+| 106 | [Re-running the provisioning script after a timeout created duplicate load balancers and doubled the bill](problems/106-rerunning-the-provisioning-script-after-a-timeout-created-duplicate-load-balancers-and-doubled-the-bill) |
 <!-- INDEX:END -->
 
 ## Run the tests
