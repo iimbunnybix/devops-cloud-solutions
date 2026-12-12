@@ -75,6 +75,19 @@ class FixPerRegionBreaches(unittest.TestCase):
         report = availability_report([RegionStats("a", 1000, 1000), RegionStats("b", 0, 0)])
         self.assertEqual(report.regions_without_traffic, ["b"])
 
+    def test_dark_busiest_region_does_not_meet_slo(self):
+        million = 1_000_000
+        regions = [
+            RegionStats("us-east-1", 0, 0),
+            RegionStats("eu-west-1", 999_900, million),
+            RegionStats("ap-south-1", 499_950, 500_000),
+            RegionStats("sa-east-1", 99_990, 100_000),
+        ]
+        report = availability_report(regions)
+        self.assertGreaterEqual(report.fleet_availability, 0.999)
+        self.assertEqual(report.regions_without_traffic, ["us-east-1"])
+        self.assertFalse(report.meets_slo)
+
 
 if __name__ == "__main__":
     unittest.main()

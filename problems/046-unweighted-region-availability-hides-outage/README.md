@@ -32,8 +32,11 @@ succeeded?". Big regions are under-weighted and small ones over-weighted.
    and lists breaches worst first. A traffic-weighted number alone would hide
    a small region that is completely down, so the report shows both.
 3. **`availability_report`** says the SLO is met only if the fleet number is at
-   or above target *and* no region is in breach. Regions with no traffic are
-   listed as "no data" instead of being counted as 100% (or 0%).
+   or above target *and* no region is in breach *and* every region reported
+   traffic. Regions with no traffic are listed as "no data" instead of being
+   counted as 100% (or 0%), and because a region that suddenly serves nothing
+   is usually down (its load balancer or DNS broke), "no data" makes the
+   verdict "not met" until someone checks.
 
 ## Trade-offs
 - Request-weighted availability is dominated by the biggest region; a small

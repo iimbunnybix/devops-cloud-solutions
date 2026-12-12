@@ -95,5 +95,7 @@ def availability_report(regions: list[RegionStats], target: float = SLO_TARGET) 
             silent.append(stats.region)
     # The fleet only meets the SLO if the weighted number does AND no single
     # region is in breach: users in the broken region do not care about the average.
-    meets = overall is not None and overall >= target and not breaching
+    # A region that reported zero requests is "unknown", and a dark region usually
+    # means its load balancer or DNS is down, so unknown never counts as met.
+    meets = overall is not None and overall >= target and not breaching and not silent
     return AvailabilityReport(overall, meets, breaching, silent)
