@@ -121,6 +121,7 @@ Every problem folder has the same structure:
 | 104 | [Every deploy took 30 seconds per pod and dropped requests: the app never received SIGTERM](problems/104-every-deploy-took-30-seconds-per-pod-and-dropped-requests-the-app-never-received-sigterm) |
 | 105 | [Release 1.10 was deployed as 1.1 and Norway vanished from the rollout: the config loader guessed types](problems/105-release-1-10-was-deployed-as-1-1-and-norway-vanished-because-the-config-loader-guessed-types) |
 | 106 | [Re-running the provisioning script after a timeout created duplicate load balancers and doubled the bill](problems/106-rerunning-the-provisioning-script-after-a-timeout-created-duplicate-load-balancers-and-doubled-the-bill) |
+| 107 | [Customers were charged twice when one payment pod slowed down, because the load balancer retried POST requests](problems/107-customers-were-charged-twice-when-one-payment-pod-slowed-down-because-the-load-balancer-retried-post-requests) |
 <!-- INDEX:END -->
 
 ## Run the tests
