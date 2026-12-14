@@ -123,6 +123,7 @@ Every problem folder has the same structure:
 | 106 | [Re-running the provisioning script after a timeout created duplicate load balancers and doubled the bill](problems/106-rerunning-the-provisioning-script-after-a-timeout-created-duplicate-load-balancers-and-doubled-the-bill) |
 | 107 | [Customers were charged twice when one payment pod slowed down, because the load balancer retried POST requests](problems/107-customers-were-charged-twice-when-one-payment-pod-slowed-down-because-the-load-balancer-retried-post-requests) |
 | 108 | [Nightly invoice job silently stopped running for weeks after one OOM kill left its lock file behind](problems/108-nightly-invoice-job-silently-stopped-running-for-weeks-after-one-oom-kill-left-its-lock-file-behind) |
+| 109 | [Hourly backups all succeeded on time, but the restore lost nine hours of orders because they came from a stalled replica](problems/109-hourly-backups-all-succeeded-on-time-but-the-restore-lost-nine-hours-of-orders-because-they-came-from-a-stalled-replica) |
 <!-- INDEX:END -->
 
 ## Run the tests
