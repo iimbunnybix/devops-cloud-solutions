@@ -12,6 +12,7 @@ each running pod reports with the desired one and lists pods still on old config
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 from dataclasses import dataclass, field
 
@@ -43,6 +44,7 @@ class Orchestrator:
     """A tiny model of a Deployment controller: it only acts when the spec changes."""
 
     config_store: dict[str, dict[str, str]]
+    hash_key: bytes
     current_spec: DeploymentSpec | None = None
     pods: list[Pod] = field(default_factory=list)
     rollouts: int = 0
@@ -64,7 +66,7 @@ class Orchestrator:
         pods = []
         for index in range(spec.replicas):
             pod_name = f"{spec.config_name}-{self.rollouts + 1}-{index}"
-            pods.append(Pod(pod_name, values, config_checksum(values)))
+            pods.append(Pod(pod_name, values, config_checksum(values, self.hash_key)))
         return pods
 
 
@@ -74,9 +76,17 @@ def render_config(values: dict[str, str]) -> str:
     return json.dumps(values, sort_keys=True, separators=(",", ":"))
 
 
-def config_checksum(values: dict[str, str]) -> str:
-    """Short SHA-256 of the rendered config. Safe to show: it does not reveal secrets."""
-    digest = hashlib.sha256(render_config(values).encode("utf-8")).hexdigest()
+def config_checksum(values: dict[str, str], hash_key: bytes) -> str:
+    """Short HMAC-SHA-256 of the rendered config, keyed with a cluster-held key.
+
+    The annotation is readable by everyone who can read the Deployment, often far
+    more people than can read the Secret. A plain SHA-256 of a low-entropy secret
+    (a 6-digit PIN, a short password) can be brute-forced from it in seconds.
+    Keying the hash means guessing values is useless without hash_key.
+    """
+    if not hash_key:
+        raise ValueError("hash_key must not be empty")
+    digest = hmac.new(hash_key, render_config(values).encode("utf-8"), hashlib.sha256).hexdigest()
     return digest[:SHORT_HASH_LENGTH]
 
 
@@ -89,9 +99,9 @@ def naive_render_deployment(image: str, config_name: str, replicas: int) -> Depl
 
 
 def render_deployment(image: str, config_name: str, replicas: int,
-                      config_store: dict[str, dict[str, str]]) -> DeploymentSpec:
-    """Fixed template: the spec carries a checksum of the config it depends on."""
-    checksum = config_checksum(config_store[config_name])
+                      config_store: dict[str, dict[str, str]], hash_key: bytes) -> DeploymentSpec:
+    """Fixed template: the spec carries a keyed checksum of the config it depends on."""
+    checksum = config_checksum(config_store[config_name], hash_key)
     annotations = ((CHECKSUM_ANNOTATION, checksum),)
     return DeploymentSpec(image, config_name, replicas, annotations)
 
@@ -113,7 +123,7 @@ def drift_report(orchestrator: Orchestrator, config_name: str) -> dict[str, list
     by_hash: dict[str, list[str]] = {}
     for pod in orchestrator.pods:
         by_hash.setdefault(pod.config_hash, []).append(pod.name)
-    desired = config_checksum(orchestrator.config_store[config_name])
+    desired = config_checksum(orchestrator.config_store[config_name], orchestrator.hash_key)
     by_hash.setdefault(desired, [])
     return by_hash
 

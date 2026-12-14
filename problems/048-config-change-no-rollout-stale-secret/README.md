@@ -31,8 +31,11 @@ change simply never reached the running process.
 
 1. **`render_deployment`** puts a checksum of the rendered config into the
    spec as the annotation `checksum/config` (the same pattern as Helm's
-   `checksum/config: {{ sha256sum ... }}`). Rotating the key changes the
-   checksum (`e98cc9d36728` to `da1a31bdf30c` in the test), so the spec
+   `checksum/config: {{ sha256sum ... }}`). The checksum is an HMAC-SHA-256
+   keyed with a key the cluster holds, because the annotation is readable by
+   anyone who can read the Deployment: a plain hash of a 6-digit secret can be
+   brute-forced from it in a few seconds (all 10^6 guesses took under 4 s in Python here). Rotating the key changes the
+   checksum (`c4a9569b5c64` to `8b58c290722f` in the test), so the spec
    differs and a normal, gradual rollout starts: no manual restarts, and the
    usual health checks and rollback still apply.
 2. **`render_config`** serialises with sorted keys, so reordering keys in the
@@ -51,9 +54,10 @@ change simply never reached the running process.
 - Every config change now restarts pods, including harmless ones like a log
   level. Apps that hot-reload config can skip restarts, but then the drift
   check is the only proof the new value is live.
-- A short unsalted hash of a low-entropy secret can be guessed by brute force.
-  For secrets, prefer hashing a version ID from the secret manager, or an
-  HMAC with a key the cluster holds, over hashing the raw value.
+- The HMAC key is one more secret to manage; if it leaks, low-entropy values
+  can be brute-forced again. Hashing a version ID from the secret manager
+  instead of the values avoids keeping a key at all, but only works where the
+  store exposes versions.
 - Immutable, versioned config names (`checkout-config-v7`) give the same
   effect and make rollback point at the old config, but need cleanup of old
   versions.
