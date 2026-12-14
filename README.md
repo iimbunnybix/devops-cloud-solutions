@@ -124,6 +124,7 @@ Every problem folder has the same structure:
 | 107 | [Customers were charged twice when one payment pod slowed down, because the load balancer retried POST requests](problems/107-customers-were-charged-twice-when-one-payment-pod-slowed-down-because-the-load-balancer-retried-post-requests) |
 | 108 | [Nightly invoice job silently stopped running for weeks after one OOM kill left its lock file behind](problems/108-nightly-invoice-job-silently-stopped-running-for-weeks-after-one-oom-kill-left-its-lock-file-behind) |
 | 109 | [Hourly backups all succeeded on time, but the restore lost nine hours of orders because they came from a stalled replica](problems/109-hourly-backups-all-succeeded-on-time-but-the-restore-lost-nine-hours-of-orders-because-they-came-from-a-stalled-replica) |
+| 110 | [Scaled checkout from 3 to 9 pods, but the new pods got no traffic because clients kept their old HTTP/2 connections](problems/110-scaled-checkout-from-3-to-9-pods-but-the-new-pods-got-no-traffic-because-clients-kept-their-old-http2-connections) |
 <!-- INDEX:END -->
 
 ## Run the tests
