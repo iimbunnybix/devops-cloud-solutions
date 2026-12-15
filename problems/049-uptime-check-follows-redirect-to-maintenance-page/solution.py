@@ -63,7 +63,11 @@ def check(fetcher: Fetcher, spec: CheckSpec) -> CheckResult:
     Redirects are not followed: a health endpoint that suddenly redirects is
     itself a sign that something is wrong (auth, maintenance mode, misrouting).
     """
-    response = fetcher.get(spec.url)
+    try:
+        response = fetcher.get(spec.url)
+    except OSError as error:
+        # Refused connections, DNS failures and timeouts are outages, not monitor bugs.
+        return CheckResult(False, f"request failed: {type(error).__name__}", spec.url)
     if response.status != spec.expected_status:
         location = response.headers.get("Location", "")
         detail = f" to {location}" if location else ""

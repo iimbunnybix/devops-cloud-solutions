@@ -28,6 +28,16 @@ def checkout_spec() -> CheckSpec:
     return CheckSpec(url=CHECKOUT_URL, body_must_contain='"status":"ok"')
 
 
+class UnreachableSite:
+    """Never answers: every request raises the given network error."""
+
+    def __init__(self, error: OSError) -> None:
+        self.error = error
+
+    def get(self, url: str) -> HttpResponse:
+        raise self.error
+
+
 class ReproduceProblem(unittest.TestCase):
     def test_naive_monitor_reports_up_during_outage(self):
         result = naive_check(FakeSite(database_down=True), CHECKOUT_URL)
@@ -64,6 +74,16 @@ class FixStrictCheck(unittest.TestCase):
     def test_expected_redirect_can_be_declared(self):
         spec = CheckSpec(url=CHECKOUT_URL, expected_status=302)
         self.assertTrue(check(FakeSite(database_down=True), spec).healthy)
+
+    def test_refused_connection_is_reported_as_down(self):
+        result = check(UnreachableSite(ConnectionRefusedError("refused")), checkout_spec())
+        self.assertFalse(result.healthy)
+        self.assertEqual(result.reason, "request failed: ConnectionRefusedError")
+
+    def test_timeout_is_reported_as_down(self):
+        result = check(UnreachableSite(TimeoutError("timed out")), checkout_spec())
+        self.assertFalse(result.healthy)
+        self.assertEqual(result.reason, "request failed: TimeoutError")
 
     def test_no_results_is_not_reported_as_available(self):
         self.assertEqual(availability([]), 0.0)
