@@ -126,6 +126,7 @@ Every problem folder has the same structure:
 | 109 | [Hourly backups all succeeded on time, but the restore lost nine hours of orders because they came from a stalled replica](problems/109-hourly-backups-all-succeeded-on-time-but-the-restore-lost-nine-hours-of-orders-because-they-came-from-a-stalled-replica) |
 | 110 | [Scaled checkout from 3 to 9 pods, but the new pods got no traffic because clients kept their old HTTP/2 connections](problems/110-scaled-checkout-from-3-to-9-pods-but-the-new-pods-got-no-traffic-because-clients-kept-their-old-http2-connections) |
 | 111 | [Every release failed its canary because brand-new pods were compared with pods warmed up for days](problems/111-every-release-failed-its-canary-because-brand-new-pods-were-compared-with-pods-warmed-up-for-days) |
+| 112 | [The old checkout came back for everyone when the feature flag service went down](problems/112-the-old-checkout-came-back-for-everyone-when-the-feature-flag-service-went-down) |
 <!-- INDEX:END -->
 
 ## Run the tests
