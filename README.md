@@ -125,6 +125,7 @@ Every problem folder has the same structure:
 | 108 | [Nightly invoice job silently stopped running for weeks after one OOM kill left its lock file behind](problems/108-nightly-invoice-job-silently-stopped-running-for-weeks-after-one-oom-kill-left-its-lock-file-behind) |
 | 109 | [Hourly backups all succeeded on time, but the restore lost nine hours of orders because they came from a stalled replica](problems/109-hourly-backups-all-succeeded-on-time-but-the-restore-lost-nine-hours-of-orders-because-they-came-from-a-stalled-replica) |
 | 110 | [Scaled checkout from 3 to 9 pods, but the new pods got no traffic because clients kept their old HTTP/2 connections](problems/110-scaled-checkout-from-3-to-9-pods-but-the-new-pods-got-no-traffic-because-clients-kept-their-old-http2-connections) |
+| 111 | [Every release failed its canary because brand-new pods were compared with pods warmed up for days](problems/111-every-release-failed-its-canary-because-brand-new-pods-were-compared-with-pods-warmed-up-for-days) |
 <!-- INDEX:END -->
 
 ## Run the tests
