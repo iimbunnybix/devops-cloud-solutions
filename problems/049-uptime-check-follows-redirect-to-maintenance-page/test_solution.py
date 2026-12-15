@@ -28,6 +28,15 @@ def checkout_spec() -> CheckSpec:
     return CheckSpec(url=CHECKOUT_URL, body_must_contain='"status":"ok"')
 
 
+class LowercaseHeaderSite:
+    """Redirects to maintenance with lowercase header names, as HTTP/2 sends them."""
+
+    def get(self, url: str) -> HttpResponse:
+        if url == MAINTENANCE_URL:
+            return HttpResponse(200, body="<h1>We'll be right back</h1>")
+        return HttpResponse(302, headers={"location": MAINTENANCE_URL})
+
+
 class UnreachableSite:
     """Never answers: every request raises the given network error."""
 
@@ -42,6 +51,10 @@ class ReproduceProblem(unittest.TestCase):
     def test_naive_monitor_reports_up_during_outage(self):
         result = naive_check(FakeSite(database_down=True), CHECKOUT_URL)
         self.assertTrue(result.healthy)
+        self.assertEqual(result.final_url, MAINTENANCE_URL)
+
+    def test_naive_monitor_follows_a_lowercase_location_header(self):
+        result = naive_check(LowercaseHeaderSite(), CHECKOUT_URL)
         self.assertEqual(result.final_url, MAINTENANCE_URL)
 
     def test_dashboard_shows_full_availability_for_the_whole_outage(self):
@@ -74,6 +87,10 @@ class FixStrictCheck(unittest.TestCase):
     def test_expected_redirect_can_be_declared(self):
         spec = CheckSpec(url=CHECKOUT_URL, expected_status=302)
         self.assertTrue(check(FakeSite(database_down=True), spec).healthy)
+
+    def test_lowercase_location_header_still_names_the_target(self):
+        result = check(LowercaseHeaderSite(), checkout_spec())
+        self.assertEqual(result.reason, f"status 302 to {MAINTENANCE_URL}")
 
     def test_refused_connection_is_reported_as_down(self):
         result = check(UnreachableSite(ConnectionRefusedError("refused")), checkout_spec())

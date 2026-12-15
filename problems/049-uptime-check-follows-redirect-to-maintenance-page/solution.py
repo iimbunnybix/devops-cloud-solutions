@@ -24,6 +24,14 @@ class HttpResponse:
     body: str = ""
 
 
+def get_header(response: HttpResponse, name: str) -> str:
+    """Header value or "". Names are case-insensitive; HTTP/2 sends them in lowercase."""
+    for header_name, value in response.headers.items():
+        if header_name.lower() == name.lower():
+            return value
+    return ""
+
+
 class Fetcher(Protocol):
     def get(self, url: str) -> HttpResponse: ...
 
@@ -42,7 +50,7 @@ def naive_check(fetcher: Fetcher, url: str) -> CheckResult:
     for _ in range(MAX_REDIRECTS):
         if response.status not in (301, 302, 303, 307, 308):
             break
-        current_url = response.headers["Location"]
+        current_url = get_header(response, "Location")
         response = fetcher.get(current_url)
     healthy = response.status == HTTP_OK
     return CheckResult(healthy, f"status {response.status}", current_url)
@@ -69,7 +77,7 @@ def check(fetcher: Fetcher, spec: CheckSpec) -> CheckResult:
         # Refused connections, DNS failures and timeouts are outages, not monitor bugs.
         return CheckResult(False, f"request failed: {type(error).__name__}", spec.url)
     if response.status != spec.expected_status:
-        location = response.headers.get("Location", "")
+        location = get_header(response, "Location")
         detail = f" to {location}" if location else ""
         return CheckResult(False, f"status {response.status}{detail}", spec.url)
     if spec.body_must_contain and spec.body_must_contain not in response.body:
