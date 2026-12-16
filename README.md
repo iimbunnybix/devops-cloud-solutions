@@ -127,6 +127,7 @@ Every problem folder has the same structure:
 | 110 | [Scaled checkout from 3 to 9 pods, but the new pods got no traffic because clients kept their old HTTP/2 connections](problems/110-scaled-checkout-from-3-to-9-pods-but-the-new-pods-got-no-traffic-because-clients-kept-their-old-http2-connections) |
 | 111 | [Every release failed its canary because brand-new pods were compared with pods warmed up for days](problems/111-every-release-failed-its-canary-because-brand-new-pods-were-compared-with-pods-warmed-up-for-days) |
 | 112 | [The old checkout came back for everyone when the feature flag service went down](problems/112-the-old-checkout-came-back-for-everyone-when-the-feature-flag-service-went-down) |
+| 113 | [Restarting a small report service shut down the production database on the same server](problems/113-stale-pid-file-stop-script-kills-the-database) |
 <!-- INDEX:END -->
 
 ## Run the tests
