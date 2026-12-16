@@ -128,6 +128,7 @@ Every problem folder has the same structure:
 | 111 | [Every release failed its canary because brand-new pods were compared with pods warmed up for days](problems/111-every-release-failed-its-canary-because-brand-new-pods-were-compared-with-pods-warmed-up-for-days) |
 | 112 | [The old checkout came back for everyone when the feature flag service went down](problems/112-the-old-checkout-came-back-for-everyone-when-the-feature-flag-service-went-down) |
 | 113 | [Restarting a small report service shut down the production database on the same server](problems/113-stale-pid-file-stop-script-kills-the-database) |
+| 114 | [After a ten-minute power cut the platform stayed down for hours, because each service waited for another one to start](problems/114-services-that-need-each-other-cannot-start-after-a-full-outage) |
 <!-- INDEX:END -->
 
 ## Run the tests
