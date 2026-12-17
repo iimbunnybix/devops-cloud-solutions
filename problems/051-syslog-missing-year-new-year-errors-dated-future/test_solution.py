@@ -69,6 +69,16 @@ class FixAlert(unittest.TestCase):
         old_error = ["Dec 31 23:40:00 web-3 checkout: ERROR payment gateway timeout"]
         self.assertEqual(count_recent_errors(old_error, JUST_AFTER_NEW_YEAR, ALERT_WINDOW), 0)
 
+    def test_error_line_without_a_timestamp_is_skipped_and_logged(self):
+        lines = [
+            "Jan  1 00:01:09 web-3 checkout: ERROR payment gateway timeout",
+            "    at gateway.pay(order): ERROR code=504",
+        ]
+        with self.assertLogs("solution", level="WARNING") as captured:
+            count = count_recent_errors(lines, JUST_AFTER_NEW_YEAR, ALERT_WINDOW)
+        self.assertEqual(count, 1)
+        self.assertIn("gateway.pay", captured.output[0])
+
 
 if __name__ == "__main__":
     unittest.main()

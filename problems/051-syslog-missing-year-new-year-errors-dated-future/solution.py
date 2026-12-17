@@ -9,8 +9,11 @@ neighbouring years and picks the latest one that is not in the future.
 """
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timedelta
 from typing import Callable
+
+logger = logging.getLogger(__name__)
 
 SYSLOG_TIME_FORMAT = "%Y %b %d %H:%M:%S"
 # "Dec 31 23:58:12" is always 15 characters; "Jan  1" pads the day with a space.
@@ -70,7 +73,9 @@ def count_recent_errors(lines: list[str], now: datetime, window: timedelta,
     """Count error lines whose timestamp falls in (now - window, now + tolerance].
 
     `parse` is either parse_timestamp or naive_parse_timestamp so the tests
-    can run the same alert with the old and the new parser.
+    can run the same alert with the old and the new parser. An error line
+    without a readable timestamp (part of a stack trace, say) is skipped with
+    a warning, because one bad line must not stop the whole alert.
     """
     window_start = now - window
     window_end = now + FUTURE_TOLERANCE
@@ -79,7 +84,11 @@ def count_recent_errors(lines: list[str], now: datetime, window: timedelta,
         timestamp_text, message = split_line(line)
         if not is_error(message):
             continue
-        logged_at = parse(timestamp_text, now)
+        try:
+            logged_at = parse(timestamp_text, now)
+        except ValueError:
+            logger.warning("skipped error line without a readable timestamp: %r", line)
+            continue
         if window_start < logged_at <= window_end:
             count += 1
     return count

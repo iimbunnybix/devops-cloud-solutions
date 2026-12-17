@@ -34,7 +34,9 @@ query. Using the wrong year also turns `Feb 29` into an invalid date
   a leap year, it raises a clear `ValueError` instead of guessing.
 
 `count_recent_errors` runs the same alert with either parser, so the tests
-show 1 error counted with the old parser and 3 with the new one.
+show 1 error counted with the old parser and 3 with the new one. An `ERROR`
+line without a readable timestamp, such as part of a stack trace, is skipped
+with a logged warning instead of stopping the whole alert.
 
 ## Trade-offs
 - The inference assumes lines arrive within about a year of being written.
