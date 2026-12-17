@@ -8,9 +8,9 @@ Eve the payment gateway started timing out at 23:57. At 00:05 the alert
 looked at the last 10 minutes and counted **1** error instead of **3**: the
 two from before midnight were missing. The on-call engineer was not paged
 until the next morning's report, and the incident timeline in the log search
-showed those lines as written on **31 December of the following year**. A
-year earlier the same pipeline crashed on the first `Feb 29` line it saw
-after the leap day, while backfilling logs on 1 March.
+showed those lines as written on **31 December of the following year**. The
+same pipeline had crashed before: in January 2025, while backfilling logs from
+February 2024, it stopped on the first `Feb 29` line.
 
 ## Root cause
 RFC 3164 syslog timestamps have **no year**. The shipper filled it in with
