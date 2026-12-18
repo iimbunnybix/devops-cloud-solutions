@@ -132,6 +132,7 @@ Every problem folder has the same structure:
 | 115 | [The nightly backup job deleted the whole backup on the same night the data disk failed to mount](problems/115-mirror-of-an-unmounted-disk-deletes-the-backup) |
 | 116 | [600 waiting jobs started 100 workers, because every new worker made the queue look longer](problems/116-queue-length-summed-over-workers-scales-to-maximum) |
 | 117 | [Canary meant for 1% of traffic took 25% because traffic followed pod counts](problems/117-canary-meant-for-1-percent-of-traffic-took-25-percent-because-traffic-followed-pod-counts) |
+| 118 | [p99 latency looked better than ever during an outage because instant errors were counted](problems/118-p99-latency-looked-better-than-ever-during-an-outage-because-instant-errors-were-counted) |
 <!-- INDEX:END -->
 
 ## Run the tests
