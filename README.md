@@ -134,6 +134,7 @@ Every problem folder has the same structure:
 | 117 | [Canary meant for 1% of traffic took 25% because traffic followed pod counts](problems/117-canary-meant-for-1-percent-of-traffic-took-25-percent-because-traffic-followed-pod-counts) |
 | 118 | [p99 latency looked better than ever during an outage because instant errors were counted](problems/118-p99-latency-looked-better-than-ever-during-an-outage-because-instant-errors-were-counted) |
 | 119 | [Every call to the payment provider sent eight DNS queries because ndots:5 tried cluster search domains first](problems/119-every-call-to-the-payment-provider-sent-eight-dns-queries-because-ndots-5-tried-cluster-search-domains-first) |
+| 120 | [Disk alert at 95% never fired before the database ran out of space, because 5% was reserved for root](problems/120-disk-alert-at-95-percent-never-fired-before-the-database-ran-out-of-space-because-5-percent-was-reserved-for-root) |
 <!-- INDEX:END -->
 
 ## Run the tests
