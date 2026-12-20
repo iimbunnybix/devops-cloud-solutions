@@ -136,6 +136,7 @@ Every problem folder has the same structure:
 | 119 | [Every call to the payment provider sent eight DNS queries because ndots:5 tried cluster search domains first](problems/119-every-call-to-the-payment-provider-sent-eight-dns-queries-because-ndots-5-tried-cluster-search-domains-first) |
 | 120 | [Disk alert at 95% never fired before the database ran out of space, because 5% was reserved for root](problems/120-disk-alert-at-95-percent-never-fired-before-the-database-ran-out-of-space-because-5-percent-was-reserved-for-root) |
 | 121 | [Release cleanup with an empty variable deleted every release, including the live one](problems/121-release-cleanup-with-an-empty-variable-deleted-every-release-including-the-live-one) |
+| 122 | [Flapping alert kept restarting the escalation timer, and the secondary on-call was never paged](problems/122-flapping-alert-kept-restarting-the-escalation-timer-and-the-secondary-was-never-paged) |
 <!-- INDEX:END -->
 
 ## Run the tests
