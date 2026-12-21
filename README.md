@@ -137,6 +137,7 @@ Every problem folder has the same structure:
 | 120 | [Disk alert at 95% never fired before the database ran out of space, because 5% was reserved for root](problems/120-disk-alert-at-95-percent-never-fired-before-the-database-ran-out-of-space-because-5-percent-was-reserved-for-root) |
 | 121 | [Release cleanup with an empty variable deleted every release, including the live one](problems/121-release-cleanup-with-an-empty-variable-deleted-every-release-including-the-live-one) |
 | 122 | [Flapping alert kept restarting the escalation timer, and the secondary on-call was never paged](problems/122-flapping-alert-kept-restarting-the-escalation-timer-and-the-secondary-was-never-paged) |
+| 123 | [A 40-second database restart took the order service down until somebody started it by hand](problems/123-service-stayed-down-after-a-40-second-database-restart-because-systemd-gave-up-restarting-it) |
 <!-- INDEX:END -->
 
 ## Run the tests
