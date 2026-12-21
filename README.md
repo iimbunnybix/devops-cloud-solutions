@@ -138,6 +138,7 @@ Every problem folder has the same structure:
 | 121 | [Release cleanup with an empty variable deleted every release, including the live one](problems/121-release-cleanup-with-an-empty-variable-deleted-every-release-including-the-live-one) |
 | 122 | [Flapping alert kept restarting the escalation timer, and the secondary on-call was never paged](problems/122-flapping-alert-kept-restarting-the-escalation-timer-and-the-secondary-was-never-paged) |
 | 123 | [A 40-second database restart took the order service down until somebody started it by hand](problems/123-service-stayed-down-after-a-40-second-database-restart-because-systemd-gave-up-restarting-it) |
+| 124 | [The rollout hung with "pending" pods although the dashboard showed 40 free CPUs](problems/124-pods-stayed-pending-with-40-free-cpus-because-no-single-node-had-enough-room) |
 <!-- INDEX:END -->
 
 ## Run the tests
