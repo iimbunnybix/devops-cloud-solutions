@@ -86,5 +86,23 @@ class FixValidatesBeforePublishing(unittest.TestCase):
         self.assertEqual(validate_schedule(base_rotation(), WEEK_START, WEEK_END), [])
 
 
+class FixRejectsBadWindow(unittest.TestCase):
+    def test_reversed_window_is_refused_by_find_gaps(self):
+        with self.assertRaises(ValueError):
+            find_gaps([], WEEK_END, WEEK_START)
+
+    def test_empty_window_is_refused_by_find_gaps(self):
+        with self.assertRaises(ValueError):
+            find_gaps([], WEEK_START, WEEK_START)
+
+    def test_reversed_window_does_not_approve_an_empty_schedule(self):
+        with self.assertRaises(ValueError):
+            validate_schedule([], WEEK_END, WEEK_START)
+
+    def test_empty_window_does_not_approve_an_empty_schedule(self):
+        with self.assertRaises(ValueError):
+            validate_schedule([], WEEK_START, WEEK_START)
+
+
 if __name__ == "__main__":
     unittest.main()

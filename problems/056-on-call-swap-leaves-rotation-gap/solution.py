@@ -78,7 +78,13 @@ def merged_coverage(shifts: list[Shift]) -> list[tuple[datetime, datetime]]:
 
 def find_gaps(shifts: list[Shift], window_start: datetime, window_end: datetime,
               min_gap: timedelta = DEFAULT_MIN_GAP) -> list[Gap]:
-    """Every uncovered period of at least min_gap inside [window_start, window_end)."""
+    """Every uncovered period of at least min_gap inside [window_start, window_end).
+
+    Raises ValueError for a reversed or empty window: with nothing to check the
+    result would be "no gaps", which callers read as "safe to publish".
+    """
+    if window_end <= window_start:
+        raise ValueError("window_end must be after window_start")
     gaps: list[Gap] = []
     cursor = window_start
     for covered_start, covered_end in merged_coverage(shifts):
@@ -97,7 +103,10 @@ def find_gaps(shifts: list[Shift], window_start: datetime, window_end: datetime,
 
 def validate_schedule(shifts: list[Shift], window_start: datetime,
                       window_end: datetime) -> list[str]:
-    """Human-readable problems; an empty list means the schedule can be published."""
+    """Human-readable problems; an empty list means the schedule can be published.
+
+    Raises ValueError (from find_gaps) when the window is reversed or empty.
+    """
     problems: list[str] = []
     for shift in invalid_shifts(shifts):
         problems.append(f"shift for {shift.person} ends at {shift.end:%Y-%m-%d %H:%M} "
