@@ -140,6 +140,7 @@ Every problem folder has the same structure:
 | 123 | [A 40-second database restart took the order service down until somebody started it by hand](problems/123-service-stayed-down-after-a-40-second-database-restart-because-systemd-gave-up-restarting-it) |
 | 124 | [The rollout hung with "pending" pods although the dashboard showed 40 free CPUs](problems/124-pods-stayed-pending-with-40-free-cpus-because-no-single-node-had-enough-room) |
 | 125 | [Payment workers were down for six hours and the process check stayed green because it matched its own grep](problems/125-payment-workers-were-down-for-six-hours-and-the-process-check-stayed-green-because-it-matched-its-own-grep) |
+| 126 | [Card terminals rejected the renewed certificate as "not yet valid" because it was deployed the second it was issued](problems/126-card-terminals-rejected-the-renewed-certificate-as-not-yet-valid-because-it-was-deployed-the-second-it-was-issued) |
 <!-- INDEX:END -->
 
 ## Run the tests
