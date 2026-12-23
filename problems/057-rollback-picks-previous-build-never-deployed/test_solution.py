@@ -59,6 +59,16 @@ class FixUsesDeployHistory(unittest.TestCase):
         history = [deploy("3.0.0", 0), deploy("3.1.0", 10 * HOUR), deploy("3.1.0", 20 * HOUR)]
         self.assertEqual(rollback_target(history, "prod", NOW), "3.0.0")
 
+    def test_failed_latest_deploy_rolls_back_to_the_last_healthy_release(self):
+        # 1.4.2's rollout failed and is crashing; 1.4.1 ran healthily for 30 hours.
+        history = [deploy("1.4.0", 0), deploy("1.4.1", 10 * HOUR),
+                   deploy("1.4.2", 40 * HOUR, ok=False)]
+        self.assertEqual(rollback_target(history, "prod", 40 * HOUR + 600), "1.4.1")
+
+    def test_failed_deploy_in_another_environment_does_not_change_current(self):
+        history = production_history() + [Deployment("1.4.3", "staging", 99.5 * HOUR, False)]
+        self.assertEqual(rollback_target(history, "prod", NOW), "1.4.0")
+
     def test_release_that_just_reached_the_health_window_counts(self):
         history = [deploy("4.0.0", 0), deploy("4.1.0", MIN_HEALTHY_SECONDS), deploy("4.2.0", NOW - 60)]
         self.assertEqual(rollback_target(history, "prod", NOW), "4.1.0")

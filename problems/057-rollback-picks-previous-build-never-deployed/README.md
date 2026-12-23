@@ -33,7 +33,10 @@ build silently wraps around to the **newest** one.
 - A version must have stayed live for at least **30 minutes** to be
   trusted; one replaced after five minutes may have been replaced for a
   reason.
-- The version running now (including a redeploy of it) is skipped.
+- The version running now (including a redeploy of it) is skipped. "Now"
+  is the newest deploy to the environment **even if it failed**: a failed
+  rollout is the usual reason to roll back, so its version is the one to
+  move away from, and the last healthy release before it is the target.
 - If nothing qualifies, it raises `NoRollbackTarget` so a human chooses,
   instead of guessing or wrapping around.
 

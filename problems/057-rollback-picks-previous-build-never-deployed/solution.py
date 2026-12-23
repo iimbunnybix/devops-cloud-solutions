@@ -53,6 +53,22 @@ def environment_history(deployments: list[Deployment], environment: str) -> list
     return history
 
 
+def current_version_in(deployments: list[Deployment], environment: str) -> str | None:
+    """Version of the newest deployment to this environment, failed ones included.
+
+    A failed rollout is the usual reason to roll back, and its version is what
+    is (at least partly) running now, so it must count as "current" even
+    though it never became healthy.
+    """
+    newest: Deployment | None = None
+    for deployment in deployments:
+        if deployment.environment != environment:
+            continue
+        if newest is None or deployment.started_at >= newest.started_at:
+            newest = deployment
+    return None if newest is None else newest.version
+
+
 def rolled_back_versions(history: list[Deployment]) -> set[str]:
     """Versions that were replaced by a rollback: they are known to be bad."""
     bad = set()
@@ -84,7 +100,7 @@ def rollback_target(deployments: list[Deployment], environment: str, now: float)
     history = environment_history(deployments, environment)
     if not history:
         raise NoRollbackTarget(f"{environment}: no successful deployments recorded")
-    current_version = history[-1].version
+    current_version = current_version_in(deployments, environment)
     bad = rolled_back_versions(history)
     healthy = healthy_versions(history, now)
     # Walk backwards through what actually ran, newest first.
