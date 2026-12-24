@@ -143,6 +143,7 @@ Every problem folder has the same structure:
 | 126 | [Card terminals rejected the renewed certificate as "not yet valid" because it was deployed the second it was issued](problems/126-card-terminals-rejected-the-renewed-certificate-as-not-yet-valid-because-it-was-deployed-the-second-it-was-issued) |
 | 127 | [Memory alert paged every night at 95% while the real leak went unnoticed, because page cache was counted](problems/127-memory-alert-paged-every-night-at-95-percent-while-the-real-leak-went-unnoticed-because-page-cache-was-counted) |
 | 128 | [Request-rate graph showed 50,000 requests a second for a service handling 30, because metrics were scraped through the load balancer](problems/128-request-rate-graph-showed-50000-requests-a-second-for-a-service-handling-30-because-metrics-were-scraped-through-the-load-balancer) |
+| 129 | [Deploy reported success for a broken proxy config, and the proxy failed to start days later on reboot](problems/129-deploy-reported-success-for-a-broken-proxy-config-and-the-proxy-failed-to-start-days-later-on-reboot) |
 <!-- INDEX:END -->
 
 ## Run the tests
