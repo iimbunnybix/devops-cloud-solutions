@@ -144,6 +144,7 @@ Every problem folder has the same structure:
 | 127 | [Memory alert paged every night at 95% while the real leak went unnoticed, because page cache was counted](problems/127-memory-alert-paged-every-night-at-95-percent-while-the-real-leak-went-unnoticed-because-page-cache-was-counted) |
 | 128 | [Request-rate graph showed 50,000 requests a second for a service handling 30, because metrics were scraped through the load balancer](problems/128-request-rate-graph-showed-50000-requests-a-second-for-a-service-handling-30-because-metrics-were-scraped-through-the-load-balancer) |
 | 129 | [Deploy reported success for a broken proxy config, and the proxy failed to start days later on reboot](problems/129-deploy-reported-success-for-a-broken-proxy-config-and-the-proxy-failed-to-start-days-later-on-reboot) |
+| 130 | [Orders queued for hours while the health check stayed green, because only the web thread was checked](problems/130-orders-queued-for-hours-while-the-health-check-stayed-green-because-only-the-web-thread-was-checked) |
 <!-- INDEX:END -->
 
 ## Run the tests
