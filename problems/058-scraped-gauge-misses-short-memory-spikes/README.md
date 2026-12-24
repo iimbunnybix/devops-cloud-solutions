@@ -31,6 +31,9 @@ Track the peak inside the process, where every change is visible.
 - On every update, keeps `peak = max(peak, value)`, a single comparison.
 - On scrape, returns the peak and **resets it to the current value** (not
   to 0), so a value that stays high is still reported on the next scrape.
+- Guards updates and the read-and-reset with one lock, because the sampler
+  and the metrics HTTP server run on different threads; otherwise an update
+  landing between "read peak" and "reset peak" would be lost.
 
 The exported value is now the **maximum of the whole interval**. In the
 tests every minute that contained a spike reports 98%, a single 1-second

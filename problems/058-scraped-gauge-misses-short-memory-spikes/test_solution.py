@@ -1,3 +1,4 @@
+import threading
 import unittest
 
 from solution import (InstantGauge, PeakSinceLastScrapeGauge, Spike, alert_fires,
@@ -59,6 +60,24 @@ class FixReportsPeakPerInterval(unittest.TestCase):
     def test_quiet_worker_does_not_alert(self):
         scraped = run_and_scrape(PeakSinceLastScrapeGauge(), TEN_MINUTES, BASELINE_PERCENT, [])
         self.assertFalse(alert_fires(scraped))
+
+    def test_set_waits_while_a_scrape_holds_the_lock(self):
+        gauge = PeakSinceLastScrapeGauge()
+        gauge.set(45.0)
+        finished = threading.Event()
+
+        def sampler() -> None:
+            gauge.set(98.0)
+            finished.set()
+
+        # Hold the lock as scrape() would between reading and resetting the peak.
+        with gauge.lock:
+            thread = threading.Thread(target=sampler)
+            thread.start()
+            self.assertFalse(finished.wait(0.2))
+        thread.join(timeout=2)
+        self.assertTrue(finished.is_set())
+        self.assertEqual(gauge.scrape(), 98.0)
 
     def test_zero_scrape_interval_is_rejected(self):
         with self.assertRaises(ValueError):

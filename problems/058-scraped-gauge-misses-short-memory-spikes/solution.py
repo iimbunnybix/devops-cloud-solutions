@@ -9,6 +9,7 @@ the exported value is the peak of the whole interval and short spikes are seen.
 """
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 
 SCRAPE_INTERVAL_SECONDS = 60
@@ -32,25 +33,32 @@ class PeakSinceLastScrapeGauge:
     """Remembers the highest value seen since the previous scrape.
 
     The application updates it on every sample (cheap: one comparison), so
-    nothing between two scrapes is lost however short it was.
+    nothing between two scrapes is lost however short it was. The sampler and
+    the metrics HTTP server run on different threads, so one lock makes
+    "read the peak and reset it" atomic with respect to updates.
     """
 
     def __init__(self) -> None:
         self.current = 0.0
         self.peak = 0.0
+        self.lock = threading.Lock()
 
     def set(self, value: float) -> None:
-        self.current = value
-        if value > self.peak:
-            self.peak = value
+        with self.lock:
+            self.current = value
+            if value > self.peak:
+                self.peak = value
 
     def scrape(self) -> float:
         """Return the interval's peak and start a new interval at the current value."""
-        peak = self.peak
-        # Start the next interval from the current value, not 0, so a value
-        # that stays high is still reported as high on the next scrape.
-        self.peak = self.current
-        return peak
+        # Without the lock a set() landing between the read and the reset
+        # would be overwritten by the reset and lost from every scrape.
+        with self.lock:
+            peak = self.peak
+            # Start the next interval from the current value, not 0, so a value
+            # that stays high is still reported as high on the next scrape.
+            self.peak = self.current
+            return peak
 
 
 @dataclass(frozen=True)
