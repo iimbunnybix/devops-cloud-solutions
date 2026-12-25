@@ -146,6 +146,7 @@ Every problem folder has the same structure:
 | 129 | [Deploy reported success for a broken proxy config, and the proxy failed to start days later on reboot](problems/129-deploy-reported-success-for-a-broken-proxy-config-and-the-proxy-failed-to-start-days-later-on-reboot) |
 | 130 | [Orders queued for hours while the health check stayed green, because only the web thread was checked](problems/130-orders-queued-for-hours-while-the-health-check-stayed-green-because-only-the-web-thread-was-checked) |
 | 131 | [Restore drill failed for a third of retained backups because key rotation deleted the keys they were encrypted with](problems/131-restore-drill-failed-for-a-third-of-retained-backups-because-key-rotation-deleted-the-keys-they-were-encrypted-with) |
+| 132 | [Bad release reached every user because the rollout advanced every minute and error metrics arrived three minutes late](problems/132-bad-release-reached-every-user-because-the-rollout-advanced-every-minute-and-error-metrics-arrived-three-minutes-late) |
 <!-- INDEX:END -->
 
 ## Run the tests
