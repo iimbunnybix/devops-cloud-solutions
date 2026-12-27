@@ -104,6 +104,12 @@ def rename_rotate(file_system: FakeFileSystem, path: str,
     """
     if keep < 1:
         raise ValueError("keep must be at least 1")
+    # A missing live log (e.g. the service never got its reopen signal) means
+    # there is nothing to rotate. Check before shifting anything, otherwise the
+    # older generations move and the rename then fails, leaving a gap.
+    # This mirrors logrotate's "missingok".
+    if not file_system.exists(path):
+        return
     shift_old_generations(file_system, path, keep)
     file_system.rename(path, f"{path}.1")
 

@@ -82,6 +82,16 @@ class FixGenerations(unittest.TestCase):
         self.assertEqual(file_system.read(f"{LOG_PATH}.2"), ["night-2"])
         self.assertFalse(file_system.exists(f"{LOG_PATH}.3"))
 
+    def test_rotating_a_missing_live_log_changes_nothing(self):
+        file_system, logger = logger_with_lines(0)
+        self.rotate_nightly(file_system, logger, nights=1, keep=3)
+        logger.write("reopen-signal-lost")
+        rename_rotate(file_system, LOG_PATH, keep=3)
+        rename_rotate(file_system, LOG_PATH, keep=3)
+        self.assertEqual(file_system.read(f"{LOG_PATH}.1"), ["reopen-signal-lost"])
+        self.assertEqual(file_system.read(f"{LOG_PATH}.2"), ["night-0"])
+        self.assertFalse(file_system.exists(f"{LOG_PATH}.3"))
+
     def test_keep_below_one_is_rejected(self):
         file_system, _ = logger_with_lines(1)
         with self.assertRaises(ValueError):

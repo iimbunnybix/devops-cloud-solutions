@@ -38,6 +38,10 @@ reopen its log path:
    framework's "reopen logs" hook), `AppLogger.reopen` opens `app.log`
    again, which creates a fresh file.
 
+If `app.log` does not exist when rotation runs (for example the previous
+reopen signal was lost), `rename_rotate` changes nothing, like logrotate's
+`missingok`, instead of shifting old generations and then failing.
+
 The tests check that a line written during rotation ends up in `app.log.1`,
 that every line is stored exactly once, and that generations shift and the
 oldest is deleted.
