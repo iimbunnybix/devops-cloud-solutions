@@ -67,6 +67,15 @@ def normalize_labels(labels: dict[str, str]) -> dict[str, str]:
     return normalized
 
 
+def normalize_routes(routes: list[Route]) -> list[Route]:
+    """Normalise route matchers the same way as alert labels.
+
+    Without this, a route written as ``team: "Payments"`` would never match
+    the lower-cased alert and its alerts would fall through to a broader route.
+    """
+    return [Route(normalize_labels(route.matchers), route.receiver) for route in routes]
+
+
 def route_alert(labels: dict[str, str], routes: list[Route]) -> RoutingDecision:
     """Route an alert so that it can only be dropped by an explicit rule."""
     normalized = normalize_labels(labels)
@@ -75,7 +84,7 @@ def route_alert(labels: dict[str, str], routes: list[Route]) -> RoutingDecision:
         # A malformed alert is still a signal something may be wrong;
         # show it to a person instead of guessing how urgent it is.
         return RoutingDecision(UNROUTED_RECEIVER, f"invalid severity {labels.get('severity')!r}")
-    route = first_matching_route(normalized, routes)
+    route = first_matching_route(normalized, normalize_routes(routes))
     if route is None:
         return RoutingDecision(UNROUTED_RECEIVER, "no route matched")
     return RoutingDecision(route.receiver, "matched route")

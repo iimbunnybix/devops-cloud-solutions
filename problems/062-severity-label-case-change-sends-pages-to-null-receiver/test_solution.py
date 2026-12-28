@@ -63,6 +63,15 @@ class FixNeverDropsSilently(unittest.TestCase):
         self.assertEqual(decision.reason, "no route matched")
 
 
+    def test_mixed_case_route_matcher_still_matches(self):
+        routes = [
+            Route({"severity": "critical", "team": "Payments"}, "payments-pager"),
+            Route({"severity": "Critical"}, "oncall-pager"),
+        ]
+        self.assertEqual(route_alert(alert("critical", team="Payments"), routes).receiver, "payments-pager")
+        self.assertEqual(route_alert(alert("CRITICAL", team="search"), routes).receiver, "oncall-pager")
+
+
 class FixCiCheck(unittest.TestCase):
     def test_ci_check_lists_only_the_badly_labelled_rules(self):
         samples = [
