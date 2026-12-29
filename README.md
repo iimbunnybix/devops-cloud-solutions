@@ -154,6 +154,7 @@ Every problem folder has the same structure:
 | 137 | [Proxy sent plain HTTP to TLS-only backends after a config reload with one typo applied half of the new settings](problems/137-proxy-sent-plain-http-to-tls-only-backends-after-a-config-reload-with-one-typo-applied-half-of-the-new-settings) |
 | 138 | [Upload workers died daily with "Too many open files", because every malformed file left its descriptor open](problems/138-upload-workers-died-daily-with-too-many-open-files-because-every-malformed-file-left-its-descriptor-open) |
 | 139 | [Error alert paged all weekend and never resolved, while a crash-looping pod never paged, because it thresholded the cumulative error counter](problems/139-error-alert-paged-all-weekend-and-never-resolved-because-it-thresholded-the-cumulative-error-counter) |
+| 140 | [Log error alert paged after a shipper backlog and stayed silent during a real outage, because it counted logs by arrival time](problems/140-log-error-alert-paged-after-a-shipper-backlog-and-stayed-silent-during-a-real-outage-because-it-counted-logs-by-arrival-time) |
 <!-- INDEX:END -->
 
 ## Run the tests
