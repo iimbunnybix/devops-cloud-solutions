@@ -153,6 +153,7 @@ Every problem folder has the same structure:
 | 136 | [Backup disk filled up unnoticed, because the disk check split df output on spaces and skipped the mount with a space in its name](problems/136-backup-disk-filled-up-unnoticed-because-the-disk-check-split-df-output-on-spaces-and-skipped-the-mount-with-a-space-in-its-name) |
 | 137 | [Proxy sent plain HTTP to TLS-only backends after a config reload with one typo applied half of the new settings](problems/137-proxy-sent-plain-http-to-tls-only-backends-after-a-config-reload-with-one-typo-applied-half-of-the-new-settings) |
 | 138 | [Upload workers died daily with "Too many open files", because every malformed file left its descriptor open](problems/138-upload-workers-died-daily-with-too-many-open-files-because-every-malformed-file-left-its-descriptor-open) |
+| 139 | [Error alert paged all weekend and never resolved, while a crash-looping pod never paged, because it thresholded the cumulative error counter](problems/139-error-alert-paged-all-weekend-and-never-resolved-because-it-thresholded-the-cumulative-error-counter) |
 <!-- INDEX:END -->
 
 ## Run the tests
