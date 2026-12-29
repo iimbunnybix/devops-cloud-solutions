@@ -35,7 +35,9 @@ blip on that path became a page. There is no second opinion to tell
   the page says "5 of 5 failing" (global outage) or the dashboard shows
   "eu-west, eu-central failing" (regional problem worth a ticket, not a page).
 - **No data is not a failure.** A location whose probe agent sent no result
-  is not counted as failing; settings that make the quorum meaningless
+  is not counted as failing, and a round counts as healthy only when at
+  least a quorum of locations actually succeeded, so silent agents can
+  neither page nor resolve an outage; settings that make the quorum meaningless
   (0, or more than the number of locations) are rejected.
 
 The same simulated month produces **0** pages. With a real 10-minute outage
@@ -51,7 +53,7 @@ and resolves at minute 1011.
   only if they persist), and use real-user error rates for user-visible
   impact.
 - Ignoring missing results means a monitor whose probe agents all go silent
-  reports UP. Alert separately on probe agents that stop reporting, or the
+  keeps its last state (UP stays UP, DOWN stays DOWN) instead of alerting. Alert separately on probe agents that stop reporting, or the
   monitor can fail without anyone noticing.
 - Probe locations should sit in different networks and providers; five
   locations in the same cloud region share one failure path and vote as one.

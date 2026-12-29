@@ -118,6 +118,25 @@ class FixRequiresConsecutiveRounds(unittest.TestCase):
         self.assertTrue(verdict.changed)
 
 
+    def test_silent_rounds_do_not_resolve_an_open_outage(self):
+        checker = QuorumChecker(LOCATIONS)
+        for _ in range(2):
+            checker.observe(failing(*LOCATIONS))
+        for _ in range(5):
+            verdict = checker.observe({})
+        self.assertEqual(verdict.state, DOWN)
+        self.assertFalse(verdict.changed)
+
+    def test_rounds_with_too_few_successes_do_not_count_toward_recovery(self):
+        checker = QuorumChecker(LOCATIONS)
+        for _ in range(2):
+            checker.observe(failing(*LOCATIONS))
+        checker.observe(all_up())
+        checker.observe({"us-east": True, "us-west": True})
+        self.assertEqual(checker.state, DOWN)
+        self.assertEqual(checker.observe(all_up()).state, UP)
+
+
 class FixReportsLocations(unittest.TestCase):
     def test_verdict_names_the_failed_locations(self):
         verdict = QuorumChecker(LOCATIONS).observe(failing("us-west", "eu-west"))

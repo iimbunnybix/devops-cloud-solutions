@@ -82,15 +82,26 @@ class QuorumChecker:
                 failed.append(location)
         return sorted(failed)
 
+    def succeeded_count(self, probes: ProbeRound) -> int:
+        """How many configured locations reported a successful probe this round."""
+        succeeded = 0
+        for location in self.locations:
+            if probes.get(location) is True:
+                succeeded += 1
+        return succeeded
+
     def observe(self, probes: ProbeRound) -> Verdict:
         """Record one round of probes and return the resulting verdict."""
         failed = self.failed_locations(probes)
         if len(failed) >= self.quorum:
             self._failing_streak += 1
             self._healthy_streak = 0
-        else:
+        elif self.succeeded_count(probes) >= self.quorum:
             self._healthy_streak += 1
             self._failing_streak = 0
+        # Otherwise too few locations reported to say either way: silence must
+        # not count as healthy (it would resolve an open outage), so both
+        # streaks are left unchanged.
         new_state = self._next_state()
         changed = new_state != self.state
         self.state = new_state
