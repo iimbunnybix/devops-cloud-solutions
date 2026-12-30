@@ -156,6 +156,7 @@ Every problem folder has the same structure:
 | 139 | [Error alert paged all weekend and never resolved, while a crash-looping pod never paged, because it thresholded the cumulative error counter](problems/139-error-alert-paged-all-weekend-and-never-resolved-because-it-thresholded-the-cumulative-error-counter) |
 | 140 | [Log error alert paged after a shipper backlog and stayed silent during a real outage, because it counted logs by arrival time](problems/140-log-error-alert-paged-after-a-shipper-backlog-and-stayed-silent-during-a-real-outage-because-it-counted-logs-by-arrival-time) |
 | 141 | [Every image build reinstalled all dependencies for nine minutes, even for a one-line fix, because the Dockerfile copied the source before pip install](problems/141-every-image-build-reinstalled-all-dependencies-for-nine-minutes-because-the-dockerfile-copied-the-source-before-pip-install) |
+| 142 | [A 100-millisecond migration took checkout down for four minutes, because ALTER TABLE queued behind a long report query](problems/142-a-100-millisecond-migration-took-checkout-down-for-four-minutes-because-alter-table-queued-behind-a-long-report-query) |
 <!-- INDEX:END -->
 
 ## Run the tests
