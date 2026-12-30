@@ -112,5 +112,28 @@ class FixLintsCiScripts(unittest.TestCase):
         self.assertEqual(list(lint_steps(steps)), ["deploy"])
 
 
+class FixBarsThatAreNotPipes(unittest.TestCase):
+    def test_case_pattern_alternatives_are_not_a_pipeline(self):
+        self.assertEqual(lint_script('case "$ENV" in prod|staging) ./deploy.sh ;; esac'), [])
+
+    def test_case_patterns_on_their_own_lines_are_not_a_pipeline(self):
+        script = 'case "$ENV" in\n  prod|staging) ./deploy.sh ;;\n  dev|test) ./deploy.sh --dry-run ;;\nesac\n'
+        self.assertEqual(lint_script(script), [])
+
+    def test_pipeline_inside_a_case_arm_is_still_flagged(self):
+        script = 'case "$ENV" in\n  prod) ./migrate.sh | tee log ;;\nesac\n'
+        self.assertEqual([finding.line_number for finding in lint_script(script)], [2])
+
+    def test_pipeline_after_esac_is_still_flagged(self):
+        script = 'case "$ENV" in a|b) echo ok ;; esac\nbuild | gzip\n'
+        self.assertEqual([finding.line_number for finding in lint_script(script)], [2])
+
+    def test_noclobber_override_redirection_is_not_a_pipe(self):
+        self.assertEqual(lint_script("echo hi >| out.txt"), [])
+
+    def test_noclobber_override_does_not_hide_a_real_pipe(self):
+        self.assertEqual(split_pipelines("build >| out.txt | gzip"), [["build >| out.txt", "gzip"]])
+
+
 if __name__ == "__main__":
     unittest.main()

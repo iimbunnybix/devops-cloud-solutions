@@ -43,7 +43,10 @@ status, which was already 0. The same pattern hides failures in
   while pipefail is off. It recognises `set -o pipefail` and option clusters
   such as `set -euo pipefail`, and `set +o pipefail` turns it off again.
   Pipes inside quotes, after a backslash or in comments are ignored, and
-  `||` is not a pipe. `lint_steps` lints each step separately, because each
+  `||` is not a pipe. Two other uses of `|` are not pipes either: the `>|`
+  redirection, and pattern alternatives in a `case` statement
+  (`prod|staging)`), which the linter tracks across lines from `case ... in`
+  to `esac`. `lint_steps` lints each step separately, because each
   CI step usually runs in a fresh shell and does not inherit options from the
   previous one.
 
