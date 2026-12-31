@@ -158,6 +158,7 @@ Every problem folder has the same structure:
 | 141 | [Every image build reinstalled all dependencies for nine minutes, even for a one-line fix, because the Dockerfile copied the source before pip install](problems/141-every-image-build-reinstalled-all-dependencies-for-nine-minutes-because-the-dockerfile-copied-the-source-before-pip-install) |
 | 142 | [A 100-millisecond migration took checkout down for four minutes, because ALTER TABLE queued behind a long report query](problems/142-a-100-millisecond-migration-took-checkout-down-for-four-minutes-because-alter-table-queued-behind-a-long-report-query) |
 | 143 | [Every payment request failed with "invalid signature" after a routine key rotation, because the new secret file ended with a newline](problems/143-every-payment-request-failed-with-invalid-signature-after-a-key-rotation-because-the-new-secret-file-ended-with-a-newline) |
+| 144 | [A release that crashed 20 seconds after startup reached every server, because the deploy gate passed on the first healthy probe](problems/144-a-release-that-crashed-after-20-seconds-reached-every-server-because-the-deploy-gate-passed-on-the-first-healthy-probe) |
 <!-- INDEX:END -->
 
 ## Run the tests
