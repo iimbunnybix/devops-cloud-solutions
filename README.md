@@ -160,6 +160,7 @@ Every problem folder has the same structure:
 | 143 | [Every payment request failed with "invalid signature" after a routine key rotation, because the new secret file ended with a newline](problems/143-every-payment-request-failed-with-invalid-signature-after-a-key-rotation-because-the-new-secret-file-ended-with-a-newline) |
 | 144 | [A release that crashed 20 seconds after startup reached every server, because the deploy gate passed on the first healthy probe](problems/144-a-release-that-crashed-after-20-seconds-reached-every-server-because-the-deploy-gate-passed-on-the-first-healthy-probe) |
 | 145 | [Uptime check stayed green through a 40-minute outage because the CDN served a cached copy of the health endpoint](problems/145-uptime-check-stayed-green-through-a-40-minute-outage-because-the-cdn-served-a-cached-copy-of-the-health-endpoint) |
+| 146 | [Half the fleet crashed after a deploy because a truncated download of the release tarball was installed without checksum verification](problems/146-half-the-fleet-crashed-after-a-deploy-because-a-truncated-download-of-the-release-tarball-was-installed-without-checksum-verification) |
 <!-- INDEX:END -->
 
 ## Run the tests
