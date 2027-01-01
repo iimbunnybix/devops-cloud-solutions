@@ -159,6 +159,7 @@ Every problem folder has the same structure:
 | 142 | [A 100-millisecond migration took checkout down for four minutes, because ALTER TABLE queued behind a long report query](problems/142-a-100-millisecond-migration-took-checkout-down-for-four-minutes-because-alter-table-queued-behind-a-long-report-query) |
 | 143 | [Every payment request failed with "invalid signature" after a routine key rotation, because the new secret file ended with a newline](problems/143-every-payment-request-failed-with-invalid-signature-after-a-key-rotation-because-the-new-secret-file-ended-with-a-newline) |
 | 144 | [A release that crashed 20 seconds after startup reached every server, because the deploy gate passed on the first healthy probe](problems/144-a-release-that-crashed-after-20-seconds-reached-every-server-because-the-deploy-gate-passed-on-the-first-healthy-probe) |
+| 145 | [Uptime check stayed green through a 40-minute outage because the CDN served a cached copy of the health endpoint](problems/145-uptime-check-stayed-green-through-a-40-minute-outage-because-the-cdn-served-a-cached-copy-of-the-health-endpoint) |
 <!-- INDEX:END -->
 
 ## Run the tests
