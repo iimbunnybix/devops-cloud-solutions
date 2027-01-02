@@ -73,6 +73,15 @@ class FixCapacityMath(unittest.TestCase):
     def test_twenty_ms_requests_at_peak_need_twelve_connections(self):
         self.assertEqual(connections_needed(PEAK_RATE, REQUEST_SECONDS), 12)
 
+    def test_request_time_that_is_not_a_whole_fraction_of_a_second_has_no_failures(self):
+        report = pooled_run(EphemeralPorts(), PEAK_RATE, 10, 0.03, max_connections=POOL_SIZE)
+        self.assertEqual(report.failed, 0)
+
+    def test_requests_slower_than_one_second_still_succeed_with_enough_connections(self):
+        report = pooled_run(EphemeralPorts(), 10, 10, 1.5, max_connections=POOL_SIZE)
+        self.assertEqual(report.failed, 0)
+        self.assertEqual(report.succeeded, 100)
+
 
 if __name__ == "__main__":
     unittest.main()

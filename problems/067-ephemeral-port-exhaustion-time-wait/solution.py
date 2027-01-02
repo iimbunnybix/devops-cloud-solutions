@@ -109,9 +109,23 @@ class KeepAlivePool:
         return len(self.open_connections)
 
 
+FLOAT_TOLERANCE = 1e-9
+
+
 def connections_needed(requests_per_second: int, request_seconds: float) -> int:
     """Little's law: concurrent requests = rate x time each one takes."""
     return math.ceil(requests_per_second * request_seconds)
+
+
+def requests_per_second_capacity(open_count: int, request_seconds: float) -> int:
+    """Whole requests per second that ``open_count`` connections can serve.
+
+    Multiply first and round down once at the end: truncating the
+    per-connection rate first (int(1 / 0.03) = 33) loses capacity, and for
+    requests slower than one second it would become zero. The tiny epsilon
+    stops float error (e.g. 17.999999) from dropping a whole request.
+    """
+    return math.floor(open_count / request_seconds + FLOAT_TOLERANCE)
 
 
 def pooled_run(ports: EphemeralPorts, requests_per_second: int, seconds: int,
@@ -119,10 +133,9 @@ def pooled_run(ports: EphemeralPorts, requests_per_second: int, seconds: int,
     """Fixed client: each connection serves 1/request_seconds requests per second."""
     report = RunReport()
     pool = KeepAlivePool(ports, max_connections)
-    per_connection_capacity = int(1 / request_seconds)
     for second in range(seconds):
         open_count = pool.ensure_open(connections_needed(requests_per_second, request_seconds), second)
-        capacity = open_count * per_connection_capacity
+        capacity = requests_per_second_capacity(open_count, request_seconds)
         served = min(requests_per_second, capacity)
         report.succeeded += served
         for _ in range(requests_per_second - served):
