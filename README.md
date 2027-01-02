@@ -162,6 +162,7 @@ Every problem folder has the same structure:
 | 145 | [Uptime check stayed green through a 40-minute outage because the CDN served a cached copy of the health endpoint](problems/145-uptime-check-stayed-green-through-a-40-minute-outage-because-the-cdn-served-a-cached-copy-of-the-health-endpoint) |
 | 146 | [Half the fleet crashed after a deploy because a truncated download of the release tarball was installed without checksum verification](problems/146-half-the-fleet-crashed-after-a-deploy-because-a-truncated-download-of-the-release-tarball-was-installed-without-checksum-verification) |
 | 147 | [Nightly database backup never ran and old backups were never cleaned up, because an unescaped percent sign in the crontab cut the command short](problems/147-nightly-database-backup-never-ran-and-old-backups-were-never-cleaned-up-because-an-unescaped-percent-sign-in-the-crontab-cut-the-command-short) |
+| 148 | [Broken release was rolled out to every pod because the smoke test through the load balancer got 200s from the old pods](problems/148-broken-release-was-rolled-out-to-every-pod-because-the-smoke-test-through-the-load-balancer-got-200s-from-the-old-pods) |
 <!-- INDEX:END -->
 
 ## Run the tests
